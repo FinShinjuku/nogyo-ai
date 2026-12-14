@@ -1007,8 +1007,9 @@ def score_chart(rows):
             + fig + msg + "</div>")
 
 
-def tbl(rows):
-    return (score_chart(rows) + '<div class="tbl"><div class="th"><span>状態</span><span>項目</span><span>概要</span></div>'
+def tbl(rows, chart=True):
+    """表。chart が真なら、表の上に点数の図を出す。"""
+    return ((score_chart(rows) if chart else "") + '<div class="tbl"><div class="th"><span>状態</span><span>項目</span><span>概要</span></div>'
             + "".join(rows) + "</div>")
 
 
@@ -1305,7 +1306,7 @@ def tax_panel(data, today):
     if pts:
         rows.append(row(None, "聞くこと", f"税理士・JAに聞くことが{len(pts)}つ",
                         table(["何があったか", "何を聞くか", "いつまでに"], [[x.get("what"), x.get("ask"), x.get("by", "")] for x in pts])))
-    return tbl(rows)
+    return tbl(rows, chart=False)  # 期限の一覧なので、点数の図は出さない
 
 
 def customer_panel(data, today):
