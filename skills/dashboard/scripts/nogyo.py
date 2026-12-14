@@ -20,6 +20,7 @@ import csv
 import datetime as dt
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -652,13 +653,13 @@ def harvest_bars(rows, unit):
     return bars(rows, unit, colors=[PREV] * (len(rows) - 1) + [LINE])
 
 
-def bars(rows, unit="", color=LINE, targets=None, colors=None):
+def bars(rows, unit="", color=LINE, targets=None, colors=None, mx=None):
     """汎用の横棒。1本ごとに、上の行にラベル（と目標）、下の行に棒と数字を書く。
     rows: [(ラベル, 値)]。targets: {ラベル: 目標}。colors: 棒ごとの色（なければ color）。"""
     pairs = [(i, l, x) for i, (l, x) in enumerate(rows) if x is not None]
     if not pairs:
         return '<p class="muted">記録がまだありません。</p>'
-    mx = max([x for _, _, x in pairs] + [1])
+    mx = mx or max([x for _, _, x in pairs] + [1])
     vw, bh, lh, gap = 104, 16, 17, 10
     pw = W - vw
     h = len(pairs) * (lh + bh + gap) + 2
@@ -861,6 +862,11 @@ nav label {{ display: flex; justify-content: center; align-items: center; gap: 4
 .dot {{ width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }}
 .dot.red {{ background: var(--red); }} .dot.yellow {{ background: var(--yel-mark); }} .dot.green {{ background: var(--grn); }}
 .panel {{ display: none; padding: 12px 10px 16px; }}
+.rd {{ border: 2px solid var(--rule); border-radius: 10px; padding: 8px 10px 10px; margin-bottom: 12px; }}
+.rd-t {{ margin: 0; font-size: 16px; color: var(--muted); }}
+.rd-m {{ margin: 4px 0 0; }}
+.rd-m b {{ color: var(--red); margin-right: 4px; }}
+svg.radar {{ max-width: 420px; margin: 4px auto; }}
 .tbl {{ border: 2px solid var(--rule); border-radius: 10px; overflow: hidden; }}
 .th, .row > summary, .row > .sum {{ display: grid; grid-template-columns: 4.2em 6.3em 1fr; gap: 0 8px; align-items: start; padding: 12px 10px; }}
 .th {{ background: var(--card); font-size: 16px; font-weight: bold; color: var(--muted); padding-block: 8px; }}
@@ -913,8 +919,16 @@ footer a {{ color: var(--btn); }}
 
 # ---------- 表の行（状態｜項目｜概要、「詳細」で開く） ----------
 
-def row(level, item, summary, detail=""):
-    """表の1行。level は red・yellow・green か None。summary は1〜2行の概要。detail があれば「詳細」で開く。"""
+SCORE = {"red": 1, "yellow": 3, "green": 5}
+
+
+class Row(str):
+    """表の1行の HTML。レーダーチャート用に、項目・状態・点数を持つ。"""
+
+
+def row(level, item, summary, detail="", score=None):
+    """表の1行。level は red・yellow・green か None。summary は1〜2行の概要。detail があれば「詳細」で開く。
+    score は5点満点の点（なければ 赤1・黄3・緑5）。状態のない行はレーダーに入れない。"""
     if level:
         word, mark = LEVELS[level]
         st = f'<span class="st {level}"><b>{mark}</b>{word}</span>'
@@ -923,13 +937,78 @@ def row(level, item, summary, detail=""):
     sm = summary if isinstance(summary, Raw) else esc(summary)
     head = f'{st}<span class="it">{esc(item)}</span><span class="sm">{sm}</span>'
     if detail:
-        return (f'<details class="row"><summary>{head}<span class="more"><span class="o">詳細を見る ▼</span>'
-                f'<span class="c">閉じる ▲</span></span></summary><div class="dt">{detail}</div></details>')
-    return f'<div class="row"><div class="sum">{head}</div></div>'
+        h = (f'<details class="row"><summary>{head}<span class="more"><span class="o">詳細を見る ▼</span>'
+             f'<span class="c">閉じる ▲</span></span></summary><div class="dt">{detail}</div></details>')
+    else:
+        h = f'<div class="row"><div class="sum">{head}</div></div>'
+    r = Row(h)
+    r.item, r.level = str(item or ""), level
+    r.score = score if score is not None else SCORE.get(level)
+    return r
+
+
+RW = 360  # レーダーの図の幅
+
+
+def radar(rows):
+    """行ごとの点数（5点満点）のレーダー。角の点は状態の色。点が低い軸ほど内側にへこむ。"""
+    n = len(rows)
+    cx, cy, R = RW / 2, 132, 76
+    pt = lambda i, v: (cx + R * v / 5 * math.sin(2 * math.pi * i / n), cy - R * v / 5 * math.cos(2 * math.pi * i / n))
+    names = "・".join(f"{r.item} {fmt(r.score)}点" for r in rows)
+    p = [f'<svg class="radar" viewBox="0 0 {RW} 270" role="img" aria-label="点数のレーダー：{esc(names)}">']
+    for v in (1, 2, 3, 4, 5):
+        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, v) for i in range(n)))
+        p.append(f'<polygon points="{ring}" fill="none" stroke="currentColor" stroke-opacity="{.35 if v in (3, 5) else .15}" stroke-width="1"/>')
+    for i in range(n):
+        x, y = pt(i, 5)
+        p.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="currentColor" stroke-opacity=".15"/>')
+    shape = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, r.score) for i, r in enumerate(rows)))
+    p.append(f'<polygon points="{shape}" fill="{LINE}" fill-opacity=".28" stroke="{LINE}" stroke-width="2.5"/>')
+    col = {"red": RED, "yellow": YELLOW, "green": GREEN}
+    for i, r in enumerate(rows):
+        x, y = pt(i, r.score)
+        p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{col.get(r.level, LINE)}" stroke="#fff" stroke-width="1.5"/>')
+        lx, ly = pt(i, 5.9)
+        sn = math.sin(2 * math.pi * i / n)
+        anchor = "middle" if abs(sn) < .3 else ("start" if sn > 0 else "end")
+        t = r.item
+        t = t if len(t) <= 12 else t[:11] + "…"
+        h2 = (len(t) + 1) // 2
+        lines = [t] if len(t) <= 6 else [t[:h2], t[h2:]]
+        bold = ' font-weight="bold"' if r.level == "red" else ""
+        fill = RED if r.level == "red" else "currentColor"
+        y0 = ly + 5 - (8 if len(lines) > 1 and math.cos(2 * math.pi * i / n) > -.3 else 0)
+        if math.cos(2 * math.pi * i / n) > .7 and len(lines) > 1:
+            y0 -= 8
+        tsp = "".join(f'<tspan x="{lx:.1f}" dy="{0 if k == 0 else 16}">{esc(x)}</tspan>' for k, x in enumerate(lines))
+        p.append(f'<text x="{lx:.1f}" y="{y0:.1f}" text-anchor="{anchor}" font-size="14"{bold} fill="{fill}">{tsp}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def score_chart(rows):
+    """表の上に出す点数の図。軸が3つ以上ならレーダー、2つ以下なら横棒。足りないところを言葉でも出す。"""
+    sc = [r for r in rows if r.score is not None]
+    if not sc:
+        return ""
+    if len(sc) >= 3:
+        fig = radar(sc)
+    else:
+        col = {"red": RED, "yellow": YELLOW, "green": GREEN}
+        fig = bars([(r.item, r.score) for r in sc], "点", colors=[col.get(r.level, LINE) for r in sc], mx=5)
+    low = sorted([r for r in sc if r.score < 4], key=lambda r: r.score)
+    if low:
+        words = "・".join(dict.fromkeys(r.item for r in low))
+        msg = f'<p class="rd-m"><b>足りないところ</b>　{esc(words)}</p>'
+    else:
+        msg = '<p class="rd-m"><b>足りないところ</b>　ありません</p>'
+    return ('<div class="rd"><p class="rd-t">点数（5点満点。緑5・黄3・赤1）</p>'
+            + fig + msg + "</div>")
 
 
 def tbl(rows):
-    return ('<div class="tbl"><div class="th"><span>状態</span><span>項目</span><span>概要</span></div>'
+    return (score_chart(rows) + '<div class="tbl"><div class="th"><span>状態</span><span>項目</span><span>概要</span></div>'
             + "".join(rows) + "</div>")
 
 
@@ -1019,7 +1098,7 @@ def money_panel(data, today, ol):
     bal = data["money"].get("balance") or {}
     amt = num(bal.get("amount"))
     if amt is not None:
-        rows.append(row(None, "手元のお金", Raw(f"<b>{esc(man(amt))}円</b>（{esc(md(bal.get('date')))}）"),
+        rows.append(row("green", "手元のお金", Raw(f"<b>{esc(man(amt))}円</b>（{esc(md(bal.get('date')))}）"),
                         kv([("金額", f"{fmt(amt)} 円"), ("いつ時点", md(bal.get("date"))), ("メモ", bal.get("note"))])))
     else:
         rows.append(row("yellow", "手元のお金", "まだ分かりません", "<p>通帳に、だいたいいくらあるかを教えてください。</p>"))
@@ -1028,10 +1107,10 @@ def money_panel(data, today, ol):
     if burn is not None and ol["balance"] is not None:
         until = ol["short"]["month"] if ol["short"] else ol.get("known_until")
         if burn > 0:
-            rows.append(row(None, "減り方", Raw(f"毎月 約<b>{esc(man(round(burn)))}円</b>減る"),
+            rows.append(row("red" if ol["short"] else "yellow", "減り方", Raw(f"毎月 約<b>{esc(man(round(burn)))}円</b>減る"),
                             f"<p>今から{esc(month_label(until))}までの、出ていくお金と入ってくるお金の差を、1か月あたりにならしたものです。</p>"))
         else:
-            rows.append(row(None, "減り方", "減っていません", f"<p>今から{esc(month_label(until))}までは、入ってくるお金のほうが多い見込みです。</p>"))
+            rows.append(row("green", "減り方", "減っていません", f"<p>今から{esc(month_label(until))}までは、入ってくるお金のほうが多い見込みです。</p>"))
 
     if ol["has_entries"] or any(r.get("in") is not None for r in ol["months"] if r["k"] > 0):
         net = ol["sales_12"] + ol["other_12"] - ol["expense_12"]
@@ -1042,9 +1121,9 @@ def money_panel(data, today, ol):
             det += kv([("売上", f"{fmt(ol['sales_12'])} 円"), ("補助金など", f"{fmt(ol['other_12'])} 円"),
                        ("経費", f"{fmt(ol['expense_12'])} 円"), ("差し引き", Raw(tag("red" if net < 0 else "green", f"{fmt(net)} 円")))])
             det += '<p class="muted">経費には、借入の元金の返済・カードの引き落とし・生活費は入れていません。</p>'
-        rows.append(row(None, "売上と経費", summ, det))
+        rows.append(row(("red" if net < 0 else "green") if ol["has_entries"] else "yellow", "売上と経費", summ, det))
     else:
-        rows.append(row(None, "売上と経費", "まだ記録がありません", "<p>通帳・カード明細・JAの精算書が入ると、売上と経費の推移を出します。</p>"))
+        rows.append(row("yellow", "売上と経費", "まだ記録がありません", "<p>通帳・カード明細・JAの精算書が入ると、売上と経費の推移を出します。</p>"))
 
     pl = crop_pl(data)
     if pl:
@@ -1052,7 +1131,8 @@ def money_panel(data, today, ol):
         best = max(named.items(), key=lambda kx: kx[1]["in"] - kx[1]["out"]) if named else None
         summ = f"いちばん残ったのは{best[0]}（{man(best[1]['in'] - best[1]['out'])}円）" if best else "作物ごとに分けた記録がありません"
         trs = [[k, fmt(x["in"]), fmt(x["out"]), Raw(tag("red" if x["in"] - x["out"] < 0 else "green", fmt(x["in"] - x["out"])))] for k, x in pl.items()]
-        rows.append(row(None, "作物ごとのもうけ", summ,
+        loss = [k for k, x in named.items() if x["in"] - x["out"] < 0]
+        rows.append(row("yellow" if loss or not named else "green", "作物ごとのもうけ", summ,
                         table(["作物", "入金", "出金", "差し引き"], trs, num_cols=(1, 2, 3))
                         + '<p class="muted">「共通」は、どの作物にも分けていない経費です。</p>'))
 
@@ -1100,7 +1180,9 @@ def change_panel(data, today):
             lv = {"good": "green", "bad": "red"}.get(ch.get("mark"))
             lis.append(Raw((tag(lv, LEVELS[lv][0]) + " " if lv else "") + esc(ch.get("text"))))
         det = f"<p>{esc(md(str(last.get('at') or '')[:10]))}　{esc(last.get('note') or '')}</p>" + (ul(lis) if lis else '<p class="muted">数字の変化はありません。</p>')
-        rows.append(row(None, "前回からの変化", s1, det))
+        marks = [ch.get("mark") for ch in last.get("changes") or []]
+        clv = "red" if marks.count("bad") > marks.count("good") else ("yellow" if "bad" in marks else "green")
+        rows.append(row(clv, "前回からの変化", s1, det))
     else:
         rows.append(row(None, "前回からの変化", "まだ記録がありません"))
     na = data.get("next_actions") or []
@@ -1123,15 +1205,15 @@ def farm_panel(data):
             ar = crop_area_a(data, c)
             trs.append([c.get("name"), crop_cycle(c) or "未記入", (fmt(ar) + " a") if ar is not None else "—", c.get("unit"),
                         c.get("quality") or "", "する" if c.get("storage") else "", c.get("note") or ""])
-        rows.append(row(None, "作物", f"{'・'.join(names)}（{len(names)}品目）",
+        rows.append(row("green", "作物", f"{'・'.join(names)}（{len(names)}品目）",
                         table(["作物", "作期の数え方", "面積", "収穫量の単位", "品質の見方", "貯蔵して売る", "メモ"], trs, num_cols=(2,))))
     else:
-        rows.append(row(None, "作物", "まだ聞いていません"))
+        rows.append(row("yellow", "作物", "まだ聞いていません"))
     people = "、".join(f"{x.get('role')} {x.get('count')}人" for x in farm.get("people", []))
-    rows.append(row(None, "働く人", people or "まだ聞いていません"))
+    rows.append(row("green" if people else "yellow", "働く人", people or "まだ聞いていません"))
     channels = "、".join(f"{x.get('name')}" + (f" {x.get('share_pct')}%" if x.get("share_pct") is not None else "") for x in farm.get("sales_channels", []))
-    rows.append(row(None, "売り先", channels or "まだ聞いていません"))
-    rows.append(row(None, "経営の形", f"{farm.get('form') or '未記入'}・インボイス {farm.get('invoice') or '未記入'}"))
+    rows.append(row("green" if channels else "yellow", "売り先", channels or "まだ聞いていません"))
+    rows.append(row("green" if farm.get("form") and farm.get("invoice") else "yellow", "経営の形", f"{farm.get('form') or '未記入'}・インボイス {farm.get('invoice') or '未記入'}"))
     for label, key in (("いちばんの困りごと", "main_trouble"), ("3年後の姿", "goal_3y")):
         if farm.get(key):
             s1, d1 = short(farm.get(key), 30)
@@ -1148,7 +1230,7 @@ def genba_panel(data):
         if sc is None:
             rows.append(row(None, k, "まだ見立てていません"))
         else:
-            rows.append(row(kpi_level(sc), k, Raw(f"<b>{esc(fmt(sc))}点</b>（5点満点）"), f"<p>{esc(x.get('why'))}</p>" if x.get("why") else ""))
+            rows.append(row(kpi_level(sc), k, Raw(f"<b>{esc(fmt(sc))}点</b>（5点満点）"), f"<p>{esc(x.get('why'))}</p>" if x.get("why") else "", score=sc))
     summ = harvest_summary(data)
     if summ:
         det, parts = "", []
@@ -1184,7 +1266,7 @@ def work_panel(data):
     if tasks:
         now_n = sum(1 for t in tasks if (t.get("now") or {}).get(OWNER_ROLE) == "●")
         fut_n = sum(1 for t in tasks if (t.get("future") or {}).get(OWNER_ROLE) == "●")
-        rows.append(row(None, "経営者の作業", Raw(f"今 <b>{now_n}件</b> → 2年後 <b>{fut_n}件</b>"),
+        rows.append(row("green" if fut_n < now_n else "yellow", "経営者の作業", Raw(f"今 <b>{now_n}件</b> → 2年後 <b>{fut_n}件</b>"),
                         "<p>経営者が主担当の作業の数です。</p>" + bars([("今", now_n), ("2年後（計画）", fut_n)], "件")))
         heads = [t.get("name") for t in tasks if t.get("head_only")]
         rows.append(row("yellow" if heads else "green", "頭の中の仕事", f"{len(heads)}件" if heads else "ありません",
@@ -1204,7 +1286,8 @@ def work_panel(data):
     if fs.get("name"):
         s1, _ = short(fs.get("name"), 30)
         trs = [[k, fmt(num((x or {}).get("before"))), fmt(num((x or {}).get("after")))] for k, x in (fs.get("measure") or {}).items()]
-        rows.append(row(None, "最初の一歩", s1, f"<p><b>{esc(fs.get('name'))}</b></p>" + table(["測るもの", "始める前", "始めた後"], trs, num_cols=(1, 2))))
+        measured = any(num((x or {}).get("after")) is not None for x in (fs.get("measure") or {}).values())
+        rows.append(row("green" if measured else "yellow", "最初の一歩", s1, f"<p><b>{esc(fs.get('name'))}</b></p>" + table(["測るもの", "始める前", "始めた後"], trs, num_cols=(1, 2))))
     return tbl(rows)
 
 
@@ -1239,7 +1322,7 @@ def customer_panel(data, today):
                   ("最後の連絡", md(c.get("last_contact"))),
                   ("次に声をかける", Raw(tag("yellow", md(c.get("next_contact")) + "（過ぎています）")) if late else md(c.get("next_contact"))),
                   ("メモ", c.get("note"))])
-        rows.append(row("yellow" if late else None, c.get("name"),
+        rows.append(row("yellow" if late else "green", c.get("name"),
                         "声をかける時期を過ぎています" if late else f"今年 {man(amt) if amt >= 10000 else fmt(amt)}円・{len(os_)}回", det))
     return tbl(rows)
 
@@ -1255,7 +1338,7 @@ def order_panel(data, today):
                          key=lambda o: o.get("ship_date") or o.get("date") or "")
     for o in open_orders:
         items = "、".join(f"{crops.get(i.get('crop_id'), {}).get('name', i.get('crop_id'))} {fmt(num(i.get('qty')))}{i.get('unit', '')}" for i in o.get("items", []))
-        lv, note = None, o.get("status")
+        lv, note = "green", o.get("status")
         if o in od:
             lv, note = "red", "入金が遅れています"
         elif o.get("status") in ("受付", "出荷待ち") and parse_date(o.get("ship_date")) and parse_date(o.get("ship_date")) < today:
@@ -1285,7 +1368,8 @@ def ai_panel(data):
                   ("始めやすさ", {1: "今日から", 2: "少し準備", 3: "導入が必要"}.get(num(x.get("ease")), "")),
                   ("減った時間", f"月 {fmt(hs)} 時間" if hs is not None else "まだ測っていません"), ("かかるお金", x.get("cost")), ("測り方", x.get("measure"))])
         s1, _ = short(x.get("name"), 30)
-        rows.append(row(None, x.get("status") or "提案", s1, det))
+        alv = {"定着": "green", "試し中": "yellow", "提案": "yellow"}.get(x.get("status") or "提案")
+        rows.append(row(alv, x.get("area") or "AI", f"{x.get('status') or '提案'}：{s1}", det))
     saved = sum(num(x.get("hours_saved_month")) or 0 for x in plans)
     counts = "・".join(f"{st_}{n}" for st_, n in ((st_, sum(1 for x in plans if x.get("status") == st_)) for st_ in AI_STATUSES) if n)
     rows.append(row(None, "全体", f"{counts}" + (f"・減った時間 月{fmt(saved)}時間" if saved else "")))
