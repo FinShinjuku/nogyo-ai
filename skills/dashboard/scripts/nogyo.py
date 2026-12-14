@@ -33,11 +33,19 @@ ORDER_STATUSES = ["受付", "出荷待ち", "出荷済", "請求済", "入金済
 AI_STATUSES = ["提案", "試し中", "定着", "見送り"]
 OWNER_ROLE = "経営者"
 
-MAIN = "#2f6b45"
-BAD = "#b3261e"
+# 信号の色（状態にだけ使う）：赤＝危ない、黄＝注意、緑＝問題なし
+RED = "#d32f2f"
+YELLOW = "#f0b400"
+GREEN = "#2e9d4f"
+LEVELS = {"red": ("危ない", "▲"), "yellow": ("注意", "！"), "green": ("問題なし", "✓")}
+# 図の色（信号とまぎれない青と灰）
+LINE = "#4f7cac"       # 残高の線・売上・いまの作
+OTHER_IN = "#a9c3df"   # 補助金など
+EXPENSE = "#9a9a9a"    # 経費
+PREV = "#c7d3df"       # 前の作
+KARI = "#9aa4ad"       # 仮
 MUTED = "#6b6b6b"
-OUT_COLOR = "#c9822b"
-TARGET_COLOR = "#9db8a6"
+BAD = RED
 
 
 def empty_data(name=""):
@@ -492,8 +500,6 @@ def esc(s):
     return html.escape("" if s is None else str(s))
 
 
-KARI_COLOR = "#8a8f8a"
-OTHER_IN_COLOR = "#5b8db8"
 W = 360  # 図の幅（スマホの幅に合わせる）
 
 
@@ -546,7 +552,7 @@ def balance_chart(ol):
         if i1 == i0 + 1:
             kari = b["kind"] == "仮"
             p.append(f'<line x1="{x_of(i0):.1f}" y1="{y_of(a["bal"]):.1f}" x2="{x_of(i1):.1f}" y2="{y_of(b["bal"]):.1f}" '
-                     f'stroke="{KARI_COLOR if kari else MAIN}" stroke-width="2"{" stroke-dasharray=\"3 3\"" if kari else ""}/>')
+                     f'stroke="{KARI if kari else LINE}" stroke-width="2"{" stroke-dasharray=\"3 3\"" if kari else ""}/>')
     # 数字を書く点：最初・今・いちばん少ない（または足りなくなる）月・最後
     show = {pts[0][0], pts[-1][0]}
     if any(i == now_i for i, _ in pts):
@@ -555,7 +561,7 @@ def balance_chart(ol):
     if key:
         show.add(next(i for i, r in enumerate(months) if r is key))
     for i, r in pts:
-        col = BAD if r["bal"] < 0 else (KARI_COLOR if r["kind"] == "仮" else MAIN)
+        col = BAD if r["bal"] < 0 else (KARI if r["kind"] == "仮" else LINE)
         p.append(f'<circle cx="{x_of(i):.1f}" cy="{y_of(r["bal"]):.1f}" r="{2.6 if i in show else 1.6}" fill="{"none" if r["kind"] == "仮" else col}" stroke="{col}" stroke-width="1.2"/>')
         if i in show:
             ty = y_of(r["bal"]) - 6 if r["bal"] >= 0 else y_of(r["bal"]) + 12
@@ -576,12 +582,12 @@ def flow_chart(ol):
     bars = []
     for i, r in enumerate(months):
         if r["k"] <= 0:
-            bars.append((i, 0, [(r["sales"], MAIN, 1), (r["other"], OTHER_IN_COLOR, 1)]))
-            bars.append((i, 1, [(r["expense"], OUT_COLOR, 1)]))
+            bars.append((i, 0, [(r["sales"], LINE, 1), (r["other"], OTHER_IN, 1)]))
+            bars.append((i, 1, [(r["expense"], EXPENSE, 1)]))
         elif r.get("in") is not None:
             op = .5 if r["kind"] == "予定" else 0
-            bars.append((i, 0, [(r["in"], MAIN, op)]))
-            bars.append((i, 1, [(r["out"], OUT_COLOR, op)]))
+            bars.append((i, 0, [(r["in"], LINE, op)]))
+            bars.append((i, 1, [(r["out"], EXPENSE, op)]))
     mx = max([sum(v for v, _, _ in st) for _, _, st in bars] + [1])
     base = top + hp
     p = [f'<svg viewBox="0 0 {W} {base + 22}" role="img" aria-label="月ごとの売上と経費">',
@@ -621,9 +627,9 @@ def legend(items):
     return '<p class="lg">' + "".join(out) + "</p>"
 
 
-def harvest_bars(rows, unit, target=None):
-    """作期ごとの収穫量の横棒（数字を棒の右に書く）。target は10aあたりの目標を同じ単位で表した線。"""
-    mx = max([v for _, v in rows] + [target or 0, 1])
+def harvest_bars(rows, unit):
+    """作期ごとの収穫量の横棒（数字を棒の右に書く）。いまの作は濃く、前の作は薄く。"""
+    mx = max([v for _, v in rows] + [1])
     lw, vw, bh, gap = 62, 92, 11, 5
     pw = W - lw - vw
     h = len(rows) * (bh + gap) + gap
@@ -631,134 +637,194 @@ def harvest_bars(rows, unit, target=None):
     y = gap
     for k, (label, v) in enumerate(rows):
         w = max(1.5, pw * v / mx)
-        col = MAIN if k == len(rows) - 1 else TARGET_COLOR
         p.append(f'<text x="{lw - 4}" y="{y + bh * .8:.1f}" text-anchor="end" font-size="9" fill="currentColor">{esc(label)}</text>')
-        p.append(f'<rect x="{lw}" y="{y}" width="{w:.1f}" height="{bh}" fill="{col}" rx="1.5"/>')
+        p.append(f'<rect x="{lw}" y="{y}" width="{w:.1f}" height="{bh}" fill="{LINE if k == len(rows) - 1 else PREV}" rx="1.5"/>')
         p.append(f'<text x="{lw + w + 4:.1f}" y="{y + bh * .8:.1f}" font-size="9" font-weight="bold" fill="currentColor">{esc(fmt(v))} {esc(unit)}</text>')
         y += bh + gap
-    if target:
-        tx = lw + pw * target / mx
-        p.append(f'<line x1="{tx:.1f}" x2="{tx:.1f}" y1="1" y2="{h - 1}" stroke="{BAD}" stroke-width="1.2"/>')
     p.append("</svg>")
     return "".join(p)
+
+
+# ---------- 状態（信号） ----------
+
+def money_status(ol):
+    """お金の状態を 赤・黄・緑 で決める。(level, 見出し, 一言)
+    赤：先12か月のうちに残高が0を下回る月がある
+    黄：残高か予定が分からない／いちばん少ない月の残りが、ひと月分の出金より少ない
+    緑：それ以外（見込みが出せる月まで、ひと月分以上の余裕がある）"""
+    b0, sh = ol["balance"], ol["short"]
+    if sh:
+        sub = f"手元 {man(b0)}円 → 毎月 約{man(round(ol['burn']))}円減る → あと{sh['k']}か月"
+        return "red", f"{month_label(sh['month'])}にお金が足りなくなる見込みです", sub
+    if b0 is None or not ol.get("low"):
+        return "yellow", "お金の見通しがまだ出せません", "通帳の残高と、この先の予定を教えてください"
+    future = [r for r in ol["months"] if r["k"] > 0 and r.get("out") is not None]
+    month_out = sum(r["out"] for r in future) / len(future) if future else 0
+    low = ol["low"]
+    if low["bal"] < month_out:
+        return "yellow", f"{month_label(low['month'])}に残りが{man(low['bal'])}円まで減ります", f"ひと月分の支払い（約{man(round(month_out))}円）より少なくなります"
+    return "green", f"{month_label(ol['known_until'])}までお金は足りる見込みです", f"いちばん少ない{month_label(low['month'])}でも{man(low['bal'])}円残ります"
+
+
+def crop_status(row_last, row_prev):
+    """作物の収量の状態。赤：前の作より10%以上減った・目標の9割未満、黄：減った・目標に届かない・比べる記録がない、緑：それ以外。"""
+    pct = None
+    if row_prev and row_prev["qty"]:
+        pct = (row_last["qty"] - row_prev["qty"]) / row_prev["qty"] * 100
+    per, tg = row_last["per10a"], row_last["target10a"]
+    ratio = per / tg if per is not None and tg else None
+    if (pct is not None and pct <= -10) or (ratio is not None and ratio < 0.9):
+        level = "red"
+    elif (pct is not None and pct < 0) or (ratio is not None and ratio < 1):
+        level = "yellow"
+    elif pct is None and ratio is None:
+        level = "yellow"
+    else:
+        level = "green"
+    parts = []
+    if pct is not None:
+        parts.append(f"前の作より{'+' if pct > 0 else ''}{pct:.0f}%")
+    if ratio is not None:
+        parts.append(f"目標の{ratio * 100:.0f}%")
+    if not parts:
+        parts.append("比べる記録がまだありません")
+    return level, "・".join(parts), pct, ratio
+
+
+def worst(levels):
+    for lv in ("red", "yellow", "green"):
+        if lv in levels:
+            return lv
+    return "yellow"
 
 
 # ---------- ページ（2つのタブ：お金・収量） ----------
 
 CSS = f"""
-:root {{ color-scheme: light dark; --bg: light-dark(#fbfbf8, #141815); --ink: light-dark(#1f2420, #e8ece8);
-  --main: light-dark({MAIN}, #8fcfa3); --muted: light-dark(#5f665f, #a7b0a8); --bad: light-dark({BAD}, #ff8a80);
-  --rule: light-dark(#d5dcd5, #3a443c); --card: light-dark(#eef3ee, #1f2a22); --band: light-dark({MAIN}, #1f3a29); }}
+:root {{ color-scheme: light dark; --bg: light-dark(#fafafa, #15181b); --ink: light-dark(#1f2327, #e6e9ec);
+  --muted: light-dark(#5f6870, #a3abb3); --rule: light-dark(#dde1e5, #343a40); --card: light-dark(#f0f2f4, #1f2429);
+  --band: light-dark(#2b3640, #0f1316);
+  --red: light-dark({RED}, #ff6b6b); --red-bg: light-dark(#fdecea, #3a1d1d);
+  --yel: light-dark(#8a6400, #ffd54f); --yel-bg: light-dark(#fff6d6, #3a3216); --yel-mark: {YELLOW};
+  --grn: light-dark(#1e7a3c, #6fd08c); --grn-bg: light-dark(#e7f5ec, #17301f); }}
 :root[data-theme=light] {{ color-scheme: light; }}
 :root[data-theme=dark] {{ color-scheme: dark; }}
 * {{ box-sizing: border-box; min-width: 0; }}
 body {{ font: 15px/1.5 "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: var(--ink); background: var(--bg); margin: 0; overflow-x: clip; }}
 header {{ background: var(--band); color: #fff; padding: 10px 14px; }}
 header h1 {{ font-size: 17px; line-height: 1.3; margin: 0; }}
-header p {{ margin: 0; font-size: 12px; opacity: .85; }}
+header p {{ margin: 0; font-size: 12px; opacity: .8; }}
 .wrap {{ max-width: 560px; margin: 0 auto; }}
 .tabs > input {{ position: absolute; opacity: 0; }}
-.tabs > label {{ display: inline-block; width: 50%; text-align: center; padding: 10px 0; font-weight: bold; border-bottom: 3px solid var(--rule); color: var(--muted); cursor: pointer; }}
-.tabs > input:focus-visible + label {{ outline: 2px solid var(--main); }}
-#t-money:checked + label, #t-crop:checked + label {{ color: var(--main); border-color: var(--main); }}
-.panel {{ display: none; padding: 8px 14px 14px; }}
+.tabs > label {{ display: inline-flex; justify-content: center; align-items: center; gap: 6px; width: 50%; min-height: 44px; font-weight: bold; border-bottom: 3px solid var(--rule); color: var(--muted); cursor: pointer; }}
+.tabs > input:focus-visible + label {{ outline: 2px solid var(--ink); }}
+#t-money:checked + label, #t-crop:checked + label {{ color: var(--ink); border-color: var(--ink); }}
+.dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; }}
+.dot.red {{ background: var(--red); }} .dot.yellow {{ background: var(--yel-mark); }} .dot.green {{ background: var(--grn); }}
+.panel {{ display: none; padding: 10px 14px 12px; }}
 #t-money:checked ~ .p-money, #t-crop:checked ~ .p-crop {{ display: block; }}
-.cards {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }}
-.card {{ background: var(--card); border-radius: 6px; padding: 6px 8px; }}
-.card p {{ margin: 0; }}
-.lab {{ font-size: 11px; color: var(--muted); }}
-.val {{ font-size: 17px; font-weight: bold; line-height: 1.25; }}
-.sub {{ font-size: 10.5px; color: var(--muted); line-height: 1.3; }}
-h2 {{ font-size: 13px; margin: 8px 0 0; }}
+.sig {{ border-radius: 8px; padding: 8px 12px; border-left: 6px solid; }}
+.sig p {{ margin: 0; }}
+.sig .h {{ font-size: 16px; font-weight: bold; line-height: 1.35; }}
+.sig .s {{ font-size: 12.5px; margin-top: 2px; }}
+.sig .tag {{ font-size: 12px; font-weight: bold; }}
+.sig.red {{ background: var(--red-bg); border-color: var(--red); }} .sig.red .tag, .sig.red .h {{ color: var(--red); }}
+.sig.yellow {{ background: var(--yel-bg); border-color: var(--yel-mark); }} .sig.yellow .tag, .sig.yellow .h {{ color: var(--yel); }}
+.sig.green {{ background: var(--grn-bg); border-color: var(--grn); }} .sig.green .tag, .sig.green .h {{ color: var(--grn); }}
+h2 {{ font-size: 13px; margin: 10px 0 0; color: var(--muted); font-weight: bold; }}
 svg {{ display: block; width: 100%; height: auto; color: var(--ink); }}
 .lg {{ display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 10.5px; color: var(--muted); }}
 .lg span {{ display: inline-flex; align-items: center; gap: 4px; }}
 .lg i {{ display: inline-block; }}
 .note {{ font-size: 12px; margin: 2px 0 0; }}
-.ask {{ margin: 8px 0 0; border-left: 3px solid var(--main); padding: 4px 8px; font-size: 12px; line-height: 1.45; background: var(--card); }}
-.ask b {{ color: var(--main); }}
-.bad {{ color: var(--bad); }} .good {{ color: var(--main); }}
+.ask {{ margin: 10px 0 0; padding: 6px 8px; font-size: 12px; line-height: 1.45; background: var(--card); border-radius: 6px; }}
 .muted {{ color: var(--muted); font-size: 12px; }}
-.crop {{ border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 6px; }}
-.crop h2 {{ margin: 0; display: flex; justify-content: space-between; gap: 8px; }}
+.crop {{ border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 8px; }}
+.crop h3 {{ margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; }}
+.crop h3 > b {{ white-space: nowrap; }}
+.crop h3 small {{ font-weight: normal; font-size: 12px; }}
+small.red {{ color: var(--red); }} small.yellow {{ color: var(--yel); }} small.green {{ color: var(--grn); }}
 footer {{ padding: 0 14px 10px; font-size: 11px; color: var(--muted); }}
-footer a {{ color: var(--main); }}
+footer a {{ color: inherit; }}
 """
 
 
-def money_panel(data, today, ol):
-    b0 = ol["balance"]
-    sh = ol["short"]
-    cards = [("手元のお金", f"{man(b0)}円" if b0 is not None else "不明",
-              f"{ol['balance_date'].month}/{ol['balance_date'].day} 時点" if b0 is not None else "残高を教えてください", "" if b0 is not None else "bad")]
-    if sh:
-        cards.append(("足りなくなる月", f"{month_label(sh['month'])}", f"今から{sh['k']}か月目", "bad"))
-    elif ol["known_until"] and b0 is not None:
-        cards.append(("足りなくなる月", "見込みなし", f"{month_label(ol['known_until'])}まで", "good"))
-    else:
-        cards.append(("足りなくなる月", "まだ不明", "予定が要ります", ""))
-    if ol.get("burn") is not None:
-        burn = round(ol["burn"])
-        end = sh["month"] if sh else ol["known_until"]
-        cards.append(("月あたりの減り方", f"{man(burn)}円" if burn >= 0 else f"月{man(-burn)}円増",
-                      f"{int(end[5:])}月までの平均", "bad" if sh and burn > 0 else ""))
-    else:
-        cards.append(("月あたりの減り方", "まだ不明", "残高が要ります", ""))
-    out = ['<div class="cards">' + "".join(
-        f'<div class="card"><p class="lab">{esc(a)}</p><p class="val {c}">{esc(b)}</p><p class="sub">{esc(d)}</p></div>' for a, b, d, c in cards) + "</div>"]
+def signal(level, head, sub):
+    word, mark = LEVELS[level]
+    return (f'<div class="sig {level}" role="status"><p class="tag">{mark} {word}</p>'
+            f'<p class="h">{esc(head)}</p><p class="s">{esc(sub)}</p></div>')
 
-    out.append("<h2>月末の残高（過去12か月と先12か月）</h2>")
+
+def money_panel(data, today, ol):
+    out = [signal(*money_status(ol))]
+    out.append("<h2>月末の残高</h2>")
     if any(r.get("bal") is not None for r in ol["months"]):
         out.append(balance_chart(ol))
-        lg = [("実績・予定", MAIN, "line"), ("仮（予定がない月）", KARI_COLOR, "dash")]
-        if sh:
-            lg.append(("足りなくなる月", BAD, .35))
+        lg = [("実績・予定", LINE, "line"), ("仮", KARI, "dash")]
+        if ol["short"]:
+            lg.append(("足りなくなる月", RED, .35))
         out.append(legend(lg))
     else:
         out.append('<p class="muted">通帳の残高が分かれば、ここに残高の線を引きます。</p>')
-
     out.append("<h2>売上と経費（月ごと）</h2>")
     if ol["has_entries"] or any(r.get("in") is not None for r in ol["months"] if r["k"] > 0):
         out.append(flow_chart(ol))
-        out.append(legend([("売上", MAIN, 1), ("補助金など", OTHER_IN_COLOR, 1), ("経費", OUT_COLOR, 1), ("予定", MUTED, .5), ("仮", KARI_COLOR, "box")]))
+        out.append(legend([("売上", LINE, 1), ("補助金など", OTHER_IN, 1), ("経費", EXPENSE, 1), ("仮", KARI, "box")]))
         if ol["has_entries"]:
             net = ol["sales_12"] + ol["other_12"] - ol["expense_12"]
-            out.append(f'<p class="note">過去12か月　売上 <b>{esc(man(ol["sales_12"]))}</b>・経費 <b>{esc(man(ol["expense_12"]))}</b>'
-                       f'・差し引き <b class="{"bad" if net < 0 else ""}">{esc(man(net))}円</b></p>')
+            out.append(f'<p class="note">過去12か月　売上 <b>{esc(man(ol["sales_12"]))}</b>・経費 <b>{esc(man(ol["expense_12"]))}</b>・差し引き <b>{esc(man(net))}円</b></p>')
     else:
         out.append('<p class="muted">通帳・カード明細・JAの精算書が入ると、ここに売上と経費を出します。</p>')
-
     qs = money_questions(data, today, ol)
     if qs:
-        out.append(f'<p class="ask"><b>教えてください：</b>{esc(qs[0])}</p>')
+        out.append(f'<p class="ask"><b>教えてください</b>　{esc(qs[0])}</p>')
     return "".join(out)
 
 
-def crop_panel(data):
+def crop_rows(data):
+    """作物ごとに (作物, 最近3作期の行, 状態, 理由, 増減%)。"""
     summary = harvest_summary(data)
-    if not summary:
-        return '<p class="muted">収穫の記録が入ると、ここに作物ごとの収穫量を出します。「今日は○○を何キロ取った」と話すだけで記録できます。</p>'
-    out = []
+    res = []
     for c in data["crops"]:
         rows = [r for r in summary if r["crop"] is c][-3:]
-        if not rows:
-            out.append(f'<div class="crop"><h2>{esc(c.get("name"))}<span class="muted">記録なし</span></h2></div>')
-            continue
+        if rows:
+            lv, why, pct, ratio = crop_status(rows[-1], rows[-2] if len(rows) > 1 else None)
+            res.append((c, rows, lv, why, pct, ratio))
+    return res
+
+
+def crop_overall(items):
+    if not items:
+        return "yellow", "収穫の記録がまだありません", "「今日は○○を何キロ取った」と話すだけで記録できます"
+    lv = worst([i[2] for i in items])
+    if lv == "green":
+        return "green", "どの作物も前の作と同じか、増えています", "このまま記録を続けてください"
+    def phrase(i):
+        c, _, _, _, pct, ratio = i
+        if pct is not None and pct < 0:
+            return f"{c.get('name')}が前の作より{-pct:.0f}%減"
+        if ratio is not None and ratio < 1:
+            return f"{c.get('name')}が目標の{ratio * 100:.0f}%"
+        return f"{c.get('name')}は比べる記録なし"
+    bad = [i for i in items if i[2] == lv]
+    sub = "原因を一緒に探しましょう。くわしくはスプレッドシートの「収穫」" if lv == "red" else "前の作と目標に比べて、少し気をつけたい作物です"
+    return lv, "、".join(phrase(i) for i in bad), sub
+
+
+def crop_panel(data):
+    items = crop_rows(data)
+    out = [signal(*crop_overall(items))]
+    for c, rows, lv, why, pct, ratio in items:
         unit = c.get("unit", "")
         last = rows[-1]
-        diff = ""
-        if len(rows) > 1 and rows[-2]["qty"]:
-            pct = (last["qty"] - rows[-2]["qty"]) / rows[-2]["qty"] * 100
-            diff = f'<span class="{"bad" if pct < 0 else "good"}">前の作より {"+" if pct > 0 else ""}{pct:.0f}%</span>'
-        per = ""
-        if last["per10a"] is not None:
-            tg = f"（目標 {fmt(last['target10a'])}）" if last["target10a"] else ""
-            per = f'<p class="note">10aあたり <b>{esc(fmt(round(last["per10a"])))} {esc(unit)}</b>{esc(tg)}</p>'
-        target_total = last["target10a"] * last["area_a"] / 10 if last["target10a"] and last["area_a"] else None
-        out.append(f'<div class="crop"><h2>{esc(c.get("name"))}{diff}</h2>'
-                   + harvest_bars([(r["season"], r["qty"]) for r in rows], unit, target_total) + per + "</div>")
-    if any(r["target10a"] for r in summary):
-        out.append(legend([("いまの作", MAIN, 1), ("前の作", TARGET_COLOR, 1), ("目標（面積から計算）", BAD, "line")]))
+        per = f'10aあたり {fmt(round(last["per10a"]))} {unit}' if last["per10a"] is not None else ""
+        if per and last["target10a"]:
+            per += f'（目標 {fmt(last["target10a"])}）'
+        out.append(f'<div class="crop"><h3><span class="dot {lv}"></span><b>{esc(c.get("name"))}</b><small class="{lv}">{esc(LEVELS[lv][0])}・{esc(why)}</small></h3>'
+                   + harvest_bars([(r["season"], r["qty"]) for r in rows], unit)
+                   + (f'<p class="note">{esc(per)}</p>' if per else "") + "</div>")
+    if items:
+        out.append(legend([("いまの作", LINE, 1), ("前の作", PREV, 1)]))
     return "".join(out)
 
 
@@ -768,6 +834,8 @@ def render_html(data, today):
     dash = data.get("dashboard") or {}
     updated = dash.get("updated") or today.isoformat()
     ol = cash_outlook(data, today)
+    m_lv = money_status(ol)[0]
+    c_lv = crop_overall(crop_rows(data))[0]
     sheet = dash.get("sheet_url") or ""
     foot = (f'くわしい表は<a href="{esc(sheet)}">スプレッドシート</a>に。' if sheet else "くわしい表はスプレッドシートに書き出します。")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
@@ -775,19 +843,18 @@ def render_html(data, today):
         "<!DOCTYPE html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         f"<title>{esc(title)}</title>"
-        "<meta name=\"claude:search\" content=\"農園の経営ダッシュボード。お金と収量の2つのタブで、月末の残高の見込み、現金が足りなくなる月と月あたりの減り方、売上と経費の推移、作物ごとの収穫量を1画面ずつ見る。くわしい表はスプレッドシートにある。\">"
+        "<meta name=\"claude:search\" content=\"農園の経営ダッシュボード。お金と収量の2つのタブで、状態を赤（危ない）・黄（注意）・緑（問題なし）の信号で示し、月末の残高の見込み、お金が足りなくなる月と月あたりの減り方、売上と経費、作物ごとの収穫量を1画面ずつ見る。くわしい表はスプレッドシートにある。\">"
         f"<style>{CSS}</style></head><body>"
         f"<header><div class=\"wrap\"><h1>{esc(farm.get('name') or '農園')}</h1><p>経営ダッシュボード・最終更新 {esc(updated)}</p></div></header>"
         '<main class="wrap tabs">'
-        '<input type="radio" name="tab" id="t-money" checked><label for="t-money">お金</label>'
-        '<input type="radio" name="tab" id="t-crop"><label for="t-crop">収量</label>'
+        f'<input type="radio" name="tab" id="t-money" checked><label for="t-money"><span class="dot {m_lv}" aria-label="{LEVELS[m_lv][0]}"></span>お金</label>'
+        f'<input type="radio" name="tab" id="t-crop"><label for="t-crop"><span class="dot {c_lv}" aria-label="{LEVELS[c_lv][0]}"></span>収量</label>'
         f'<section class="panel p-money">{money_panel(data, today, ol)}</section>'
         f'<section class="panel p-crop">{crop_panel(data)}</section>'
         "</main>"
-        f'<footer class="wrap">{foot}農業AI（松本メソッドに沿った助言）</footer>'
+        f'<footer class="wrap">{foot}赤＝危ない・黄＝注意・緑＝問題なし。農業AI（松本メソッドに沿った助言）</footer>'
         f"<script type=\"application/json\" id=\"{DATA_ID}\">{payload}</script></body></html>\n"
     )
-
 
 
 # ---------- スプレッドシート（くわしい表） ----------
@@ -821,6 +888,10 @@ def sheet_tables(data, today):
             ["売り先", "、".join(f"{x.get('name')} {x.get('share_pct')}%" for x in farm.get("sales_channels") or [])],
             ["いちばんの困りごと", farm.get("main_trouble")], ["3年後の姿", farm.get("goal_3y")],
             ["最終更新", (data.get("dashboard") or {}).get("updated")], ["", ""]]
+    ms = money_status(ol)
+    rows.append(["お金の状態", f"{LEVELS[ms[0]][0]}：{ms[1]}（{ms[2]}）"])
+    for c, _, lv, why, _, _ in crop_rows(data):
+        rows.append([f"収量の状態（{c.get('name')}）", f"{LEVELS[lv][0]}：{why}"])
     for d in [d for d in data["diary"] if d.get("alert")][-5:]:
         rows.append(["すぐ見てほしいこと", f"{d.get('date')} {d.get('alert')}（対処は経営者・指導員に確かめる）"])
     for o in data["orders"]:
