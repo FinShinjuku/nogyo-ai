@@ -19,7 +19,7 @@
 | `money.rules` | 入出金の記録の決まり（JAの精算書と通帳の扱いなど） |
 | `money.balance` | 手元のお金。`date`、`amount` |
 | `money.entries` | 入出金。`date`、`kind`（`入金`・`出金`）、`amount`、`category`、`partner`、`crop_id`、`memo`、`source` |
-| `money.forecast` | 見込み。`month`、`in`、`out`、`basis`（根拠。根拠のない見込みは入れない） |
+| `money.forecast` | 見込み（予定）。`month`（残高の日より後の月）、`in`、`out`（借入れや返済も含めた口座の出入り全部）、`basis`（根拠。根拠のない見込みは入れない） |
 | `tax.deadlines` | 期限。`date`、`name`、`note`、`auto`（道具が入れた目安なら true）、`done` |
 | `tax.points` | 税理士・JAに聞くこと。`what`、`ask`、`by` |
 | `tax.assets` | 長く使う物の買い物。`name`、`date`、`amount`、`note` |

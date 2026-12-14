@@ -36,7 +36,6 @@ MAIN = "#2f6b45"
 GOOD = "#2f6b45"
 BAD = "#b3261e"
 MUTED = "#6b6b6b"
-IN_COLOR = "#2f6b45"
 OUT_COLOR = "#c9822b"
 TARGET_COLOR = "#9db8a6"
 
@@ -161,6 +160,15 @@ def check(data):
             problems.append(f"入出金の日付「{e.get('date')}」が読めません")
         if num(e.get("amount")) is None:
             problems.append(f"入出金 {e.get('date')} の金額が読めません")
+    bal_d = parse_date((data["money"].get("balance") or {}).get("date"))
+    for f in data["money"].get("forecast") or []:
+        if not re.fullmatch(r"\d{4}-\d{2}", str(f.get("month") or "")):
+            problems.append(f"見込みの月「{f.get('month')}」は YYYY-MM にしてください")
+            continue
+        if not f.get("basis"):
+            problems.append(f"見込み {f.get('month')} に根拠（basis）がありません。根拠のない見込みは入れません")
+        if bal_d and f.get("month") <= bal_d.strftime("%Y-%m"):
+            problems.append(f"見込み {f.get('month')} は残高の日（{bal_d}）と同じ月か前の月です。見込みは残高の日より後の月について入れます")
     for o in data["orders"]:
         if o.get("status") not in ORDER_STATUSES:
             problems.append(f"注文 {o.get('id')} の状態は {'・'.join(ORDER_STATUSES)} のどれかにしてください")
@@ -280,6 +288,171 @@ def crop_pl(data):
     return pl
 
 
+NON_FARM_IN = ("借入れ",)
+NON_FARM_OUT = ("借入の返済（元金）", "カードの支払い", "家族の生活費など農業以外")
+ONE_OFF = ("借入れ", "農機具・設備の購入")  # 仮の見込みに繰り返さない、一度きりの出入り
+OUTLOOK_PAST = 12
+OUTLOOK_AHEAD = 12
+
+
+def mkey(y, m):
+    return f"{y:04d}-{m:02d}"
+
+
+def money_by_month(data):
+    """実績を月ごとに集める。
+    sales＝売上、other＝補助金・保険の受け取りなど、expense＝営農の経費（借入の元金返済・カードの引き落とし・生活費を除く）、
+    cin・cout＝現金の出入り全部（カードの引き落としは、カード明細の行と二重にならないよう除く）。
+    rin・rout＝cin・cout から借入れと大きな買い物を除いたもの（仮の見込みに使う）。"""
+    months = {}
+    for e in data["money"]["entries"]:
+        d = parse_date(e.get("date"))
+        a = num(e.get("amount"))
+        if not d or a is None:
+            continue
+        cat = e.get("category") or ""
+        if cat == "カードの支払い":
+            continue
+        r = months.setdefault(d.strftime("%Y-%m"), {"sales": 0, "other": 0, "expense": 0, "cin": 0, "cout": 0, "rin": 0, "rout": 0})
+        if cat not in ONE_OFF:
+            r["rin" if e.get("kind") == "入金" else "rout"] += a
+        if e.get("kind") == "入金":
+            r["cin"] += a
+            if cat.startswith("売上"):
+                r["sales"] += a
+            elif cat not in NON_FARM_IN:
+                r["other"] += a
+        else:
+            r["cout"] += a
+            if cat not in NON_FARM_OUT:
+                r["expense"] += a
+    return months
+
+
+def cash_outlook(data, today):
+    """お金の見通し：過去12か月の実績と、先12か月の月末残高の見込み。
+    見込みは money.forecast（予定）を使い、予定のない月だけ実績（前年の同じ月、なければ直近3か月の平均）で仮に延ばす。"""
+    money = data["money"]
+    bal = money.get("balance") or {}
+    b0 = num(bal.get("amount"))
+    bd = parse_date(bal.get("date"))
+    base = bd or today
+    by, bm = base.year, base.month
+    actual = money_by_month(data)
+    entry_dates = sorted(d for d in (parse_date(e.get("date")) for e in money["entries"]) if d)
+    first = entry_dates[0] if entry_dates else None
+
+    months = []
+    # 過去（残高の月を含む）
+    for k in range(-(OUTLOOK_PAST - 1), 1):
+        y, m = add_months(by, bm, k)
+        key = mkey(y, m)
+        r = actual.get(key, {"sales": 0, "other": 0, "expense": 0, "cin": 0, "cout": 0})
+        row = {"month": key, "k": k, "kind": "実績", "sales": r["sales"], "other": r["other"], "expense": r["expense"],
+               "in": r["cin"], "out": r["cout"], "bal": None, "basis": "記録した入出金"}
+        if b0 is not None and bd:
+            if k == 0:
+                row["bal"] = b0
+                row["bal_note"] = f"{bd.isoformat()} 時点の残高"
+            elif first and last_day(y, m) >= first - dt.timedelta(days=1):
+                after = 0
+                for e in money["entries"]:
+                    d = parse_date(e.get("date")); a = num(e.get("amount"))
+                    if not d or a is None or e.get("category") == "カードの支払い":
+                        continue
+                    if last_day(y, m) < d <= bd:
+                        after += a if e.get("kind") == "入金" else -a
+                row["bal"] = b0 - after
+                row["bal_note"] = "記録から逆算"
+        months.append(row)
+
+    # 先（残高の月の次の月から）
+    fc = {f.get("month"): f for f in money.get("forecast") or []}
+    recent = [actual.get(mkey(*add_months(by, bm, k))) for k in (-2, -1, 0)]
+    has_recent = any(recent)
+    recent_in = sum((r or {}).get("rin", 0) for r in recent) / 3
+    recent_out = sum((r or {}).get("rout", 0) for r in recent) / 3
+    running = b0 if bd else None
+    for k in range(1, OUTLOOK_AHEAD + 1):
+        y, m = add_months(by, bm, k)
+        key = mkey(y, m)
+        f = fc.get(key)
+        row = {"month": key, "k": k, "sales": None, "other": None, "expense": None}
+        if f and num(f.get("in")) is not None and num(f.get("out")) is not None:
+            row.update(kind="予定", basis=f.get("basis", ""))
+            row["in"], row["out"] = num(f.get("in")), num(f.get("out"))
+        elif mkey(y - 1, m) in actual:
+            r = actual[mkey(y - 1, m)]
+            row.update(kind="仮", basis=f"予定がないので、前の年の同じ月（{y - 1}年{m}月）の実績で仮に出しています（借入れと大きな買い物は除く）")
+            row["in"], row["out"] = r["rin"], r["rout"]
+        elif has_recent:
+            row.update(kind="仮", basis="予定がないので、直近3か月の実績の平均で仮に出しています（借入れと大きな買い物は除く）")
+            row["in"], row["out"] = round(recent_in), round(recent_out)
+        else:
+            row.update(kind="不明", basis="予定も実績もないので出せません", **{"in": None, "out": None})
+        if running is not None and row["in"] is not None:
+            running = running + row["in"] - row["out"]
+            row["bal"] = running
+        else:
+            running = None
+            row["bal"] = None
+        months.append(row)
+
+    future = [r for r in months if r["k"] > 0]
+    short = next((r for r in future if r["bal"] is not None and r["bal"] < 0), None)
+    known = [r for r in future if r["bal"] is not None]
+    res = {"months": months, "balance": b0, "balance_date": bd, "short": short, "known_until": known[-1]["month"] if known else None}
+    span = future[: short["k"]] if short else known
+    if b0 is not None and span:
+        net = sum(r["out"] - r["in"] for r in span)
+        res["burn"] = net / len(span)
+        res["burn_months"] = len(span)
+        res["burn_net"] = net
+        res["burn_has_kari"] = any(r["kind"] == "仮" for r in span)
+    if known:
+        low = min(known, key=lambda r: r["bal"])
+        res["low"] = low
+    past = [r for r in months if r["k"] <= 0]
+    res["sales_12"] = sum(r["sales"] for r in past)
+    res["other_12"] = sum(r["other"] for r in past)
+    res["expense_12"] = sum(r["expense"] for r in past)
+    res["has_entries"] = bool(first)
+    return res
+
+
+def month_label(key):
+    y, m = key.split("-")
+    return f"{int(y)}年{int(m)}月"
+
+
+def money_questions(data, today, ol=None):
+    """お金の見通しを出すのに足りないことを、農家さんに聞く文にする（多くても5つ、大事な順）。"""
+    ol = ol or cash_outlook(data, today)
+    q = []
+    if ol["balance"] is None or not ol["balance_date"]:
+        q.append("いま通帳にいくらありますか。何日時点の残高かも教えてください（口座が複数あれば合計で）。")
+    elif (today - ol["balance_date"]).days > 45:
+        q.append(f"残高が {ol['balance_date']} 時点のままです。いまの通帳の残高を教えてください。")
+    neg = [r for r in ol["months"] if r["k"] < 0 and r.get("bal") is not None and r["bal"] < 0]
+    if neg:
+        q.append(f"記録から逆算すると、{month_label(neg[0]['month'])}末の残高がマイナス（{fmt(neg[0]['bal'])} 円）になります。"
+                 "記録していない入金（借入れ、別の口座からの移し替え、JAの精算など）か、ほかの口座はありませんか。")
+    if not ol["has_entries"]:
+        q.append("この1年の通帳、カード明細、JAの精算書を、写真かファイルで見せてもらえますか。売上と経費の推移が出せます。")
+    stop = ol["short"]["k"] if ol["short"] else OUTLOOK_AHEAD
+    future = [r for r in ol["months"] if 0 < r["k"] <= stop]
+    unknown = next((r for r in future if r["kind"] == "不明"), None)
+    if unknown:
+        q.append(f"{month_label(unknown['month'])}から先の、入金と出金の予定を教えてください（JAの精算、借入の返済、パート代、肥料・資材の支払いなど）。")
+    kari = [r for r in future if r["kind"] == "仮" and r is not ol["short"]]
+    if ol["short"] and ol["short"]["kind"] == "仮":
+        q.append(f"{month_label(ol['short']['month'])}に現金が足りなくなる見込みです。ただ、この月は予定がないので実績から仮に出しています。この月の入金（JAの精算・交付金など）と出金（返済・大きな支払い）の予定を教えてください。")
+    if kari:
+        names = "・".join(month_label(r["month"]) for r in kari[:4]) + ("など" if len(kari) > 4 else "")
+        q.append(f"{names}は予定がないので、実績から仮に出しています。この月の入金と出金の予定（JAの精算、返済、大きな支払い）はありますか。")
+    return q[:5]
+
+
 def compute_metrics(data, today):
     m = {}
     for row in harvest_summary(data):
@@ -292,6 +465,14 @@ def compute_metrics(data, today):
     bal = data["money"].get("balance") or {}
     if num(bal.get("amount")) is not None:
         m["手元のお金"] = {"v": num(bal.get("amount")), "unit": "円", "up": True}
+    ol = cash_outlook(data, today)
+    if ol["has_entries"]:
+        m["過去12か月の売上"] = {"v": ol["sales_12"], "unit": "円", "up": True}
+        m["過去12か月の経費"] = {"v": ol["expense_12"], "unit": "円", "up": False}
+    if ol["short"]:
+        m["現金が足りなくなるまで（月）"] = {"v": ol["short"]["k"], "unit": "か月目", "up": True}
+    if ol.get("burn") is not None:
+        m["月あたりの現金の減り方（見込み）"] = {"v": round(ol["burn"]), "unit": "円", "up": False}
     unpaid = [order_amount(o) for o in data["orders"] if o.get("status") in ("出荷済", "請求済")]
     m["まだ入金されていない額"] = {"v": sum(a for a in unpaid if a), "unit": "円", "up": False}
     m["出荷を待っている注文"] = {"v": sum(1 for o in data["orders"] if o.get("status") in ("受付", "出荷待ち")), "unit": "件", "up": False}
@@ -368,32 +549,205 @@ def hbar_chart(rows, unit="", color=MAIN, target_rows=None, width=640):
     return "".join(parts)
 
 
-def month_chart(months, width=640):
-    if not months:
-        return '<p class="muted">入出金の記録がまだありません。</p>'
-    keys = list(months.keys())[-12:]
-    mx = max(max(months[k]["in"], months[k]["out"]) for k in keys) or 1
-    top, bottom, h_plot = 24, 40, 180
-    n = len(keys)
-    group_w = (width - 20) / n
-    bw = min(26, group_w / 2.6)
-    h = top + h_plot + bottom
-    p = [f'<svg viewBox="0 0 {width} {h}" width="100%" role="img" aria-label="月ごとの入金と出金">']
-    for i, k in enumerate(keys):
-        x0 = 10 + i * group_w + group_w / 2 - bw
-        for j, (key, col) in enumerate((("in", IN_COLOR), ("out", OUT_COLOR))):
-            v = months[k][key]
-            bh = h_plot * v / mx
-            x = x0 + j * bw
-            y = top + h_plot - bh
-            p.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw - 2:.1f}" height="{bh:.1f}" fill="{col}"/>')
-            label = f"{v / 10000:.1f}万" if v >= 10000 else fmt(v)
-            p.append(f'<text x="{x + bw / 2 - 1:.1f}" y="{y - 4:.1f}" text-anchor="middle" font-size="10" fill="currentColor">{esc(label)}</text>')
-        p.append(f'<text x="{10 + i * group_w + group_w / 2:.1f}" y="{top + h_plot + 16}" text-anchor="middle" font-size="11" fill="currentColor">{esc(k[2:].replace("-", "年") + "月")}</text>')
-    p.append(f'<rect x="10" y="{h - 14}" width="10" height="10" fill="{IN_COLOR}"/><text x="24" y="{h - 5}" font-size="11" fill="currentColor">入金</text>')
-    p.append(f'<rect x="70" y="{h - 14}" width="10" height="10" fill="{OUT_COLOR}"/><text x="84" y="{h - 5}" font-size="11" fill="currentColor">出金</text>')
+KARI_COLOR = "#8a8f8a"
+OTHER_IN_COLOR = "#5b8db8"
+
+
+def man(v):
+    """円を「万円」の短い字にする（図の中の数字用）。"""
+    if v is None:
+        return ""
+    x = v / 10000
+    return f"{x:,.0f}" if abs(x) >= 10 else f"{x:,.1f}".replace(".0", "")
+
+
+def month_axis(p, months, x_of, y, font=11):
+    for i, r in enumerate(months):
+        yy, mm = r["month"].split("-")
+        p.append(f'<text x="{x_of(i):.1f}" y="{y}" text-anchor="middle" font-size="{font}" fill="currentColor">{int(mm)}月</text>')
+        if mm == "01" or (i == 0 and int(mm) <= 10):
+            p.append(f'<text x="{x_of(i):.1f}" y="{y + 14}" text-anchor="middle" font-size="10" fill="{MUTED}">{yy}年</text>')
+
+
+def balance_chart(ol, width=760):
+    """月末の残高の線。実線＝実績・予定、点線＝仮、赤い帯＝足りなくなる見込みの月。数字は万円で点の上に書く。"""
+    months = ol["months"]
+    pts = [(i, r) for i, r in enumerate(months) if r.get("bal") is not None]
+    if not pts:
+        return '<p class="muted">残高が分からないので、残高の線はまだ描けません。</p>'
+    left, right, top, h_plot = 44, 14, 26, 190
+    n = len(months)
+    step = (width - left - right) / n
+    x_of = lambda i: left + step * (i + 0.5)
+    vals = [r["bal"] for _, r in pts] + [0]
+    lo, hi = min(vals), max(vals)
+    if hi == lo:
+        hi = lo + 1
+    pad = (hi - lo) * 0.12
+    lo, hi = lo - (pad if lo < 0 else 0), hi + pad
+    y_of = lambda v: top + h_plot * (hi - v) / (hi - lo)
+    h = top + h_plot + 46
+    p = [f'<svg viewBox="0 0 {width} {h}" width="100%" style="min-width:620px" role="img" aria-label="月末の残高の推移と見込み">']
+    now_i = next(i for i, r in enumerate(months) if r["k"] == 0)
+    p.append(f'<rect x="{x_of(now_i) + step / 2:.1f}" y="{top - 6}" width="{width - right - x_of(now_i) - step / 2:.1f}" height="{h_plot + 6}" fill="currentColor" opacity=".05"/>')
+    p.append(f'<text x="{x_of(now_i) + step / 2 + 4:.1f}" y="{top - 10}" font-size="11" fill="{MUTED}">ここから先は見込み</text>')
+    if ol["short"]:
+        si = next(i for i, r in enumerate(months) if r is ol["short"])
+        p.append(f'<rect x="{x_of(si) - step / 2:.1f}" y="{top - 6}" width="{step:.1f}" height="{h_plot + 6}" fill="{BAD}" opacity=".14"/>')
+    zy = y_of(0)
+    p.append(f'<line x1="{left}" x2="{width - right}" y1="{zy:.1f}" y2="{zy:.1f}" stroke="{BAD}" stroke-width="1.2" stroke-dasharray="4 3"/>')
+    p.append(f'<text x="{left - 4}" y="{zy + 4:.1f}" text-anchor="end" font-size="10" fill="{BAD}">0</text>')
+    for (i0, a), (i1, b) in zip(pts, pts[1:]):
+        if i1 != i0 + 1:
+            continue
+        dash = ' stroke-dasharray="5 4"' if b["kind"] == "仮" else ""
+        col = KARI_COLOR if b["kind"] == "仮" else MAIN
+        p.append(f'<line x1="{x_of(i0):.1f}" y1="{y_of(a["bal"]):.1f}" x2="{x_of(i1):.1f}" y2="{y_of(b["bal"]):.1f}" stroke="{col}" stroke-width="2.5"{dash}/>')
+    for i, r in pts:
+        col = BAD if r["bal"] < 0 else (KARI_COLOR if r["kind"] == "仮" else MAIN)
+        fill = "none" if r["kind"] == "仮" else col
+        p.append(f'<circle cx="{x_of(i):.1f}" cy="{y_of(r["bal"]):.1f}" r="3.6" fill="{fill}" stroke="{col}" stroke-width="1.6"/>')
+        ty = y_of(r["bal"]) - 8 if r["bal"] >= 0 else y_of(r["bal"]) + 16
+        p.append(f'<text x="{x_of(i):.1f}" y="{ty:.1f}" text-anchor="middle" font-size="10" font-weight="bold" fill="{col if r["bal"] < 0 else "currentColor"}">{esc(man(r["bal"]))}</text>')
+    month_axis(p, months, x_of, top + h_plot + 18)
+    p.append(f'<text x="{left - 4}" y="{top - 10}" text-anchor="end" font-size="10" fill="{MUTED}">万円</text>')
     p.append("</svg>")
     return "".join(p)
+
+
+def flow_chart(ol, width=760):
+    """月ごとの売上（＋補助金など）と経費の棒。先の月は入金・出金の見込みを薄い色で。数字は万円で棒の上に書く。"""
+    months = ol["months"]
+    vals = []
+    for r in months:
+        if r["k"] <= 0:
+            vals += [r["sales"] + r["other"], r["expense"]]
+        elif r.get("in") is not None:
+            vals += [r["in"], r["out"]]
+    mx = max(vals + [0]) or 1
+    left, right, top, h_plot = 44, 14, 22, 170
+    n = len(months)
+    step = (width - left - right) / n
+    bw = min(13, step / 2.4)
+    x_of = lambda i: left + step * (i + 0.5)
+    h = top + h_plot + 46
+    p = [f'<svg viewBox="0 0 {width} {h}" width="100%" style="min-width:620px" role="img" aria-label="月ごとの売上と経費">']
+    base_y = top + h_plot
+    p.append(f'<line x1="{left}" x2="{width - right}" y1="{base_y}" y2="{base_y}" stroke="{MUTED}" stroke-width=".8"/>')
+    for i, r in enumerate(months):
+        cx = x_of(i)
+        if r["k"] <= 0:
+            bars = [((r["sales"], MAIN, 1), (r["other"], OTHER_IN_COLOR, 1)), ((r["expense"], OUT_COLOR, 1),)]
+        elif r.get("in") is not None:
+            op = .5 if r["kind"] == "予定" else 0
+            bars = [((r["in"], MAIN, op),), ((r["out"], OUT_COLOR, op),)]
+        else:
+            continue
+        for j, stack in enumerate(bars):
+            x = cx - bw + j * bw
+            y = base_y
+            total = 0
+            for v, col, op in stack:
+                if not v:
+                    continue
+                bh = h_plot * v / mx
+                y -= bh
+                total += v
+                if op:
+                    p.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw - 1.5:.1f}" height="{bh:.1f}" fill="{col}" fill-opacity="{op}"/>')
+                else:
+                    p.append(f'<rect x="{x + .6:.1f}" y="{y + .6:.1f}" width="{bw - 2.7:.1f}" height="{max(bh - 1.2, 0):.1f}" fill="none" stroke="{col}" stroke-width="1.2" stroke-dasharray="3 2"/>')
+            if total:
+                p.append(f'<text x="{x + bw / 2 - .7:.1f}" y="{y - 3:.1f}" text-anchor="middle" font-size="9" fill="currentColor">{esc(man(total))}</text>')
+    month_axis(p, months, x_of, base_y + 16)
+    p.append(f'<text x="{left - 4}" y="{top - 8}" text-anchor="end" font-size="10" fill="{MUTED}">万円</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def legend(items):
+    out = []
+    for label, col, style in items:
+        if style == "line":
+            mark = f'<svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="{col}" stroke-width="2.5"/></svg>'
+        elif style == "dash":
+            mark = f'<svg width="22" height="10"><line x1="0" x2="22" y1="5" y2="5" stroke="{col}" stroke-width="2.5" stroke-dasharray="5 4"/></svg>'
+        elif style == "box":
+            mark = f'<svg width="12" height="12"><rect x=".6" y=".6" width="10.8" height="10.8" fill="none" stroke="{col}" stroke-width="1.2" stroke-dasharray="3 2"/></svg>'
+        else:
+            op = style if isinstance(style, float) else 1
+            mark = f'<svg width="12" height="12"><rect width="12" height="12" fill="{col}" opacity="{op}"/></svg>'
+        out.append(f'<span class="lg">{mark}{esc(label)}</span>')
+    return '<p class="legend">' + "".join(out) + "</p>"
+
+
+def money_top(data, today):
+    """ページの一番上：売上・経費の推移と、現金がいつ足りなくなるか。"""
+    ol = cash_outlook(data, today)
+    out = ['<section class="cash">', "<h2>お金の見通し：いつまで現金がもつか</h2>"]
+    b0 = ol["balance"]
+    cards = []
+    if b0 is not None:
+        cards.append(("手元のお金", f"{fmt(b0)} 円", f"{ol['balance_date']} 時点", ""))
+    else:
+        cards.append(("手元のお金", "分からない", "通帳の残高を教えてください", "bad"))
+    sh = ol["short"]
+    if sh:
+        kari = "（仮の数字を含む）" if ol.get("burn_has_kari") else ""
+        cards.append(("現金が足りなくなる見込み", month_label(sh["month"]), f"今から{sh['k']}か月目。月末に {fmt(sh['bal'])} 円{kari}", "bad"))
+    elif ol["known_until"] and b0 is not None:
+        low = ol.get("low")
+        cards.append(("現金が足りなくなる見込み", f"{month_label(ol['known_until'])}まではなし",
+                      f"いちばん少ないのは{month_label(low['month'])}の {fmt(low['bal'])} 円" if low else "", "good"))
+    else:
+        cards.append(("現金が足りなくなる見込み", "まだ出せません", "残高と、この先の予定が分かれば出せます", ""))
+    if ol.get("burn") is not None:
+        burn = round(ol["burn"])
+        until = f"{month_label(sh['month'])}まで" if sh else f"{month_label(ol['known_until'])}まで"
+        txt = f"{fmt(burn)} 円" if burn >= 0 else f"増える（月 {fmt(-burn)} 円）"
+        cards.append(("月あたりの現金の減り方", txt, f"今から{until}の{ol['burn_months']}か月の平均。合計 {fmt(ol['burn_net'])} 円減る" if burn >= 0 else f"今から{until}の{ol['burn_months']}か月の平均", "bad" if burn > 0 and sh else ""))
+    if ol["has_entries"]:
+        net = ol["sales_12"] + ol["other_12"] - ol["expense_12"]
+        cards.append(("過去12か月の売上と経費", f"売上 {fmt(ol['sales_12'])} 円",
+                      f"経費 {fmt(ol['expense_12'])} 円・補助金など {fmt(ol['other_12'])} 円・差し引き {fmt(net)} 円", "bad" if net < 0 else ""))
+    out.append('<div class="cards">' + "".join(
+        f'<div class="card"><p class="lab">{esc(a)}</p><p class="val {c}">{esc(b)}</p><p class="sub">{esc(d)}</p></div>' for a, b, d, c in cards) + "</div>")
+
+    out.append("<h3>月末の残高（過去12か月の実績と、先12か月の見込み）</h3>")
+    if any(r.get("bal") is not None for r in ol["months"]):
+        out.append('<div class="scroll">' + balance_chart(ol) + "</div>")
+        lg = [("実績・予定", MAIN, "line"), ("予定がなく実績から仮に出した月", KARI_COLOR, "dash")]
+        if ol["short"]:
+            lg.append(("足りなくなる見込みの月", BAD, .3))
+        out.append(legend(lg))
+    else:
+        out.append('<p class="muted">通帳の残高が分かれば、ここに月末の残高の線を引きます。</p>')
+    out.append("<h3>月ごとの売上と経費</h3>")
+    if not ol["has_entries"] and not any(r.get("in") is not None for r in ol["months"] if r["k"] > 0):
+        out.append('<p class="muted">通帳・カード明細・JAの精算書の記録が入ると、ここに月ごとの売上と経費を出します。</p>')
+    else:
+        out.append('<div class="scroll">' + flow_chart(ol) + "</div>")
+        out.append(legend([("売上", MAIN, 1.0), ("補助金・保険の受け取りなど", OTHER_IN_COLOR, 1.0), ("経費", OUT_COLOR, 1.0),
+                           ("入金の予定", MAIN, .5), ("出金の予定", OUT_COLOR, .5), ("入金・出金（仮）", KARI_COLOR, "box")]))
+    out.append('<p class="muted">経費には、借入の元金の返済・カードの引き落とし・生活費は入れていません。残高の線は、借入や返済も含めた口座の出入り全部で引いています。'
+               '先の月の棒は、予定のある月を薄い塗り、予定がなく実績から仮に出した月を点線の枠にしています。</p>')
+
+    qs = money_questions(data, today, ol)
+    if qs:
+        out.append("<h3>見通しをはっきりさせるために、教えてほしいこと</h3><ol>" + "".join(f"<li>{esc(x)}</li>" for x in qs) + "</ol>")
+
+    rows = []
+    for r in ol["months"]:
+        kind = Raw(f'<span class="{"bad" if r.get("bal") is not None and r["bal"] < 0 else ""}">{esc(fmt(r["bal"]))}</span>') if r.get("bal") is not None else "—"
+        if r["k"] <= 0:
+            rows.append([month_label(r["month"]), "実績", fmt(r["sales"]), fmt(r["other"]), fmt(r["expense"]), fmt(r["in"]), fmt(r["out"]), kind, r.get("bal_note", "")])
+        else:
+            rows.append([month_label(r["month"]), r["kind"], "", "", "", fmt(r.get("in")), fmt(r.get("out")), kind, r.get("basis", "")])
+    out.append('<details><summary>月ごとの表を見る</summary><div class="scroll">'
+               + table(["月", "区分", "売上", "補助金など", "経費", "入金（全部）", "出金（全部）", "月末の残高", "根拠"], rows, num_cols=(2, 3, 4, 5, 6, 7))
+               + "</div></details>")
+    out.append("</section>")
+    return "\n".join(out)
 
 
 def compare_chart(now_n, future_n, width=640):
@@ -430,6 +784,16 @@ th {{ background: var(--head); }}
 td.num {{ text-align: right; white-space: nowrap; }}
 ul {{ margin: 4px 0 8px; padding-left: 1.3em; }}
 .big {{ font-size: 26px; font-weight: bold; color: var(--main); }}
+.cash h2 {{ margin-top: 26px; }}
+.cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 6px; }}
+.card {{ border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; background: var(--head); }}
+.card p {{ margin: 0; }}
+.card .lab {{ font-size: 13px; color: var(--muted); }}
+.card .val {{ font-size: 24px; font-weight: bold; line-height: 1.3; margin: 2px 0; }}
+.card .sub {{ font-size: 13px; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }}
+.lg {{ display: inline-flex; align-items: center; gap: 6px; }}
+details {{ margin: 8px 0; }} summary {{ cursor: pointer; color: var(--main); font-weight: bold; }}
 @media (max-width: 600px) {{ table {{ font-size: 13px; }} .stack thead {{ display: none; }} .stack tr {{ display: grid; padding-block: 8px; border-bottom: 1px solid var(--rule); }}
   .stack td {{ display: flow-root; border: 0; padding: 2px 0 2px 8em; text-align: start; }}
   .stack td::before {{ content: attr(data-l); float: left; width: 7.5em; margin-left: -8em; color: var(--muted); }} .stack td:empty {{ display: none; }} }}
@@ -462,6 +826,9 @@ def render_html(data, today):
     updated = (data.get("dashboard") or {}).get("updated") or today.isoformat()
     head = (f"<header><div><h1>{esc(title)}</h1><p>最終更新 {esc(updated)}。農業AI（松本メソッドに沿った助言）が作成。"
             "数字は記録から集計したもので、見込みは記録や予定があるものだけです。</p></div></header>")
+
+    # いちばん上：お金の見通し
+    out.append(money_top(data, today))
 
     # 前回からの変化
     out.append("<h2>前回からの変化</h2>")
@@ -599,24 +966,7 @@ def render_html(data, today):
     bal = data["money"].get("balance") or {}
     if num(bal.get("amount")) is not None:
         out.append(f"<p>手元のお金（{esc(bal.get('date'))} 時点）：<span class=\"big\">{fmt(num(bal.get('amount')))} 円</span></p>")
-    out.append("<h3>月ごとの入金と出金</h3>")
-    out.append(month_chart(monthly_money(data)))
-    out.append('<p class="muted">カードの支払い（口座からの引き落とし）は、カード明細で記録した出金と二重にならないよう除いています。</p>')
-    fc = data["money"].get("forecast") or []
-    if fc:
-        out.append("<h3>この先の見込み</h3>")
-        running = num(bal.get("amount"))
-        rows = []
-        for f in fc:
-            i_, o_ = num(f.get("in")), num(f.get("out"))
-            if running is not None and i_ is not None and o_ is not None:
-                running = running + i_ - o_
-                end = Raw(f'<span class="{"bad" if running < 0 else ""}">{fmt(running)}</span>')
-            else:
-                end = "—"
-                running = None
-            rows.append([f.get("month"), fmt(i_), fmt(o_), end, f.get("basis", "")])
-        out.append(table(["月", "入金の見込み", "出金の見込み", "月末の残高", "見込みの根拠"], rows, num_cols=(1, 2, 3)))
+    out.append('<p class="muted">月ごとの売上・経費の推移と、現金の見通しは、ページの一番上にあります。</p>')
     pl = crop_pl(data)
     if pl:
         out.append("<h3>作物ごとの損益（記録した入出金から）</h3>")
@@ -768,16 +1118,26 @@ def cmd_init(a):
     return 0
 
 
+def print_questions(data, today):
+    qs = money_questions(data, today)
+    if qs:
+        print("農家さんに聞くこと（お金の見通し。1回に1つずつ聞く）：")
+        for q in qs:
+            print(" - " + q)
+
+
 def cmd_check(a):
     data = load(a.data)
+    today = parse_date(a.today) or dt.date.today()
     probs = check(data)
     if probs:
         print("直すところがあります：")
         for p in probs:
             print(" - " + p)
-        return 1
-    print("問題ありません。")
-    return 0
+    else:
+        print("問題ありません。")
+    print_questions(data, today)
+    return 1 if probs else 0
 
 
 MONEY_COLS = {"日付": "date", "区分": "kind", "金額": "amount", "科目": "category", "相手": "partner",
@@ -887,6 +1247,7 @@ def cmd_update(a):
         print("前回からの変化：")
         for ch in changes:
             print(" - " + ch["text"])
+    print_questions(data, today)
     return 0
 
 
@@ -921,7 +1282,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="農業AI：農園のデータとダッシュボード")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("init"); s.add_argument("data"); s.add_argument("--name"); s.set_defaults(f=cmd_init)
-    s = sub.add_parser("check"); s.add_argument("data"); s.set_defaults(f=cmd_check)
+    s = sub.add_parser("check"); s.add_argument("data"); s.add_argument("--today"); s.set_defaults(f=cmd_check)
     s = sub.add_parser("import-money"); s.add_argument("data"); s.add_argument("csv"); s.set_defaults(f=cmd_import_money)
     s = sub.add_parser("tax-calendar"); s.add_argument("data"); s.add_argument("--year", type=int); s.add_argument("--today"); s.set_defaults(f=cmd_tax_calendar)
     s = sub.add_parser("update"); s.add_argument("data"); s.add_argument("--note"); s.add_argument("--out"); s.add_argument("--today"); s.set_defaults(f=cmd_update)
