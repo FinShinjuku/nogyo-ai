@@ -19,7 +19,7 @@
 | `money.rules` | 入出金の記録の決まり（JAの精算書と通帳の扱いなど） |
 | `money.balance` | 手元のお金。`date`、`amount` |
 | `money.entries` | 入出金。`date`、`kind`（`入金`・`出金`）、`amount`、`category`、`partner`、`crop_id`、`memo`、`source` |
-| `money.forecast` | 見込み。`month`、`in`、`out`、`basis`（根拠。根拠のない見込みは入れない） |
+| `money.forecast` | 見込み（予定）。`month`（残高の日より後の月）、`in`、`out`（借入れや返済も含めた口座の出入り全部）、`basis`（根拠。根拠のない見込みは入れない） |
 | `tax.deadlines` | 期限。`date`、`name`、`note`、`auto`（道具が入れた目安なら true）、`done` |
 | `tax.points` | 税理士・JAに聞くこと。`what`、`ask`、`by` |
 | `tax.assets` | 長く使う物の買い物。`name`、`date`、`amount`、`note` |
@@ -28,7 +28,7 @@
 | `inventory` | 在庫。`crop_id`、`qty`、`unit`、`date` |
 | `next_actions` | 次の一歩（多くても3つ） |
 | `next_data` | 次に集める数字 |
-| `dashboard` | 公開したページの識別子（`artifact`）と最終更新 |
+| `dashboard` | 公開したページの識別子（`artifact`）、スプレッドシートのIDとURL（`sheet_id`・`sheet_url`）、最終更新 |
 | `history` | 更新のたびの要約と数字。道具が書くので手で直しません |
 
 入出金のCSV（`nogyo.py import-money` で取り込む形）の見出しは次のとおりです。
