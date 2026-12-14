@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 688" width="640" height="688" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">AIが決めないこと・しないこと</title>
+  <desc id="d">大事なことは人が決めます。</desc>
+  <rect x="1" y="1" width="638" height="686" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">大事なことは、人が決めます</text>
+  <line x1="32" y1="84" x2="608" y2="84" stroke="#3B7D3A" stroke-width="3"/>
+  <text x="160" y="120" font-size="21" fill="#C8372D" font-weight="bold" text-anchor="middle">AIは決めない</text>
+  <text x="494" y="120" font-size="21" fill="#3B7D3A" font-weight="bold" text-anchor="middle">どうするか</text>
+  <rect x="32" y="138" width="256" height="92" rx="12" fill="#FBEDEB" stroke="#C8372D" stroke-width="2"/>
+  <text x="160" y="177.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">農薬の種類や量、</text>
+  <text x="160" y="205.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">肥料の量</text>
+  <line x1="298" y1="184.0" x2="358" y2="184.0" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M356,173.0 L356,195.0 L370,184.0 Z" fill="#5E5E5E"/>
+  <rect x="380" y="138" width="228" height="92" rx="12" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="494" y="163.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">農薬のラベル、</text>
+  <text x="494" y="191.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">普及指導員、</text>
+  <text x="494" y="219.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">JAに確かめる</text>
+  <rect x="32" y="244" width="256" height="92" rx="12" fill="#FBEDEB" stroke="#C8372D" stroke-width="2"/>
+  <text x="160" y="283.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">税金の額、</text>
+  <text x="160" y="311.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">申告のやり方</text>
+  <line x1="298" y1="290.0" x2="358" y2="290.0" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M356,279.0 L356,301.0 L370,290.0 Z" fill="#5E5E5E"/>
+  <rect x="380" y="244" width="228" height="92" rx="12" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="494" y="283.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">税理士・JA・</text>
+  <text x="494" y="311.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">税務署に確かめる</text>
+  <rect x="32" y="350" width="256" height="92" rx="12" fill="#FBEDEB" stroke="#C8372D" stroke-width="2"/>
+  <text x="160" y="389.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">お客さんへの連絡、</text>
+  <text x="160" y="417.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">支払い</text>
+  <line x1="298" y1="396.0" x2="358" y2="396.0" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M356,385.0 L356,407.0 L370,396.0 Z" fill="#5E5E5E"/>
+  <rect x="380" y="350" width="228" height="92" rx="12" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="494" y="389.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">AIは下書きまで。</text>
+  <text x="494" y="417.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">送るのは農家さん</text>
+  <rect x="32" y="456" width="256" height="92" rx="12" fill="#FBEDEB" stroke="#C8372D" stroke-width="2"/>
+  <text x="160" y="495.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">数字がないときの</text>
+  <text x="160" y="523.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">見込み</text>
+  <line x1="298" y1="502.0" x2="358" y2="502.0" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M356,491.0 L356,513.0 L370,502.0 Z" fill="#5E5E5E"/>
+  <rect x="380" y="456" width="228" height="92" rx="12" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="494" y="481.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">作らない。</text>
+  <text x="494" y="509.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">何を数えればよいか</text>
+  <text x="494" y="537.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">を伝える</text>
+  <rect x="32" y="562" width="256" height="92" rx="12" fill="#FBEDEB" stroke="#C8372D" stroke-width="2"/>
+  <text x="160" y="601.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">口座番号・カード番号・</text>
+  <text x="160" y="629.0" font-size="20" fill="#2B2B2B" font-weight="bold" text-anchor="middle">パスワード</text>
+  <line x1="298" y1="608.0" x2="358" y2="608.0" stroke="#5E5E5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M356,597.0 L356,619.0 L370,608.0 Z" fill="#5E5E5E"/>
+  <rect x="380" y="562" width="228" height="92" rx="12" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="494" y="615.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">記録しない</text>
+</svg>
