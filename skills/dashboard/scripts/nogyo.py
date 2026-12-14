@@ -563,8 +563,8 @@ def render_html(data, today):
     if tasks:
         now_n = sum(1 for t in tasks if (t.get("now") or {}).get(OWNER_ROLE) == "●")
         fut_n = sum(1 for t in tasks if (t.get("future") or {}).get(OWNER_ROLE) == "●")
-        head = sum(1 for t in tasks if t.get("head_only"))
-        out.append(f"<p>作業 {len(tasks)} 件のうち、経営者が主担当：今 <span class=\"em\">{now_n} 件</span>、2年後の計画 <span class=\"em\">{fut_n} 件</span>。基準が書けていない「経営者の頭の中の仕事」：<span class=\"em\">{head} 件</span>。</p>")
+        head_only_n = sum(1 for t in tasks if t.get("head_only"))
+        out.append(f"<p>作業 {len(tasks)} 件のうち、経営者が主担当：今 <span class=\"em\">{now_n} 件</span>、2年後の計画 <span class=\"em\">{fut_n} 件</span>。基準が書けていない「経営者の頭の中の仕事」：<span class=\"em\">{head_only_n} 件</span>。</p>")
         out.append(compare_chart(now_n, fut_n))
         roles = []
         for t in tasks:
