@@ -371,4 +371,38 @@ s.text(W/2, y+40, "ダッシュボードとスプレッドシート", 22, C["gre
 s.text(W/2, y+72, "skills/dashboard（scripts/nogyo.py で作る）", 19, C["sub"], "normal", "middle")
 y += 126
 s.save("09-nakami.svg", y)
+
+# 10. 使い方の流れ ---------------------------------------------------------------
+s = S("使い方の流れ", "入れて最初の5問に答えたあと、毎日の記録、ダッシュボードを見る、月に1回の見直しをくり返します。")
+y = s.heading("使い方は、この輪をくり返すだけです")
+steps = [
+    ("はじめの日", "入れて、最初の5問に答える", C["farm"], C["farmline"]),
+    ("毎日", "話す・撮る・貼る\n（作業、収穫、通帳、注文）", "#FAFAF7", C["line"]),
+    ("週に1回", "ダッシュボードの色を見る\n（赤があれば、そこから）", "#FAFAF7", C["line"]),
+    ("月に1回", "「見直したい」と話しかけて\n計画と次の一歩を直す", C["lgreen"], C["green"]),
+]
+top = None
+for i, (when, what, fill, line) in enumerate(steps):
+    lines = what.split("\n")
+    h = 46 + len(lines) * 30 + 14
+    s.rect(32, y, 470, h, fill, line)
+    s.text(52, y + 36, when, 20, C["green"], "bold")
+    for j, ln in enumerate(lines):
+        s.text(52, y + 72 + j * 30, ln, 21, C["ink"])
+    if i == 1:
+        top = y + h / 2
+    y += h
+    if i < len(steps) - 1:
+        s.arrow_down(267, y + 4, y + 40)
+        y += 44
+bottom = y - h / 2
+# くり返しの矢印（右側を上へ）
+s.add(f'<path d="M502,{bottom} H566 V{top} H520" fill="none" stroke="{C["blue"]}" stroke-width="4" stroke-linejoin="round"/>')
+s.add(f'<path d="M522,{top-11} L522,{top+11} L506,{top} Z" fill="{C["blue"]}"/>')
+s.text(590, (top + bottom) / 2 - 20, "く", 21, C["blue"], "bold", "middle")
+s.text(590, (top + bottom) / 2 + 8, "り", 21, C["blue"], "bold", "middle")
+s.text(590, (top + bottom) / 2 + 36, "返", 21, C["blue"], "bold", "middle")
+s.text(590, (top + bottom) / 2 + 64, "す", 21, C["blue"], "bold", "middle")
+y += 30
+s.save("10-nagare.svg", y)
 print("ok")
