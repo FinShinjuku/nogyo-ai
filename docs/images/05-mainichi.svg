@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 624" width="640" height="624" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">毎日の記録</title>
+  <desc id="d">声・写真・貼り付けで渡したものが、それぞれの記録に入ります。</desc>
+  <rect x="1" y="1" width="638" height="622" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">毎日の記録は、話すか、撮るだけです</text>
+  <line x1="32" y1="84" x2="608" y2="84" stroke="#3B7D3A" stroke-width="3"/>
+  <circle cx="74" cy="164.0" r="38" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="74" y="172.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">声</text>
+  <rect x="124" y="124" width="270" height="80" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="259" y="157.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">「今日は田んぼの</text>
+  <text x="259" y="185.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">水管理、2時間」</text>
+  <line x1="402" y1="164.0" x2="428" y2="164.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M426,153.0 L426,175.0 L440,164.0 Z" fill="#2F5D8C"/>
+  <rect x="446" y="124" width="162" height="80" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="527" y="171.0" font-size="20" fill="#3B7D3A" font-weight="bold" text-anchor="middle">作業日誌</text>
+  <circle cx="74" cy="274.0" r="38" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="74" y="282.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">写真</text>
+  <rect x="124" y="234" width="270" height="80" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="259" y="267.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">通帳やJAの精算書を</text>
+  <text x="259" y="295.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">撮って渡す</text>
+  <line x1="402" y1="274.0" x2="428" y2="274.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M426,263.0 L426,285.0 L440,274.0 Z" fill="#2F5D8C"/>
+  <rect x="446" y="234" width="162" height="80" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="527" y="281.0" font-size="20" fill="#3B7D3A" font-weight="bold" text-anchor="middle">お金の見通し</text>
+  <circle cx="74" cy="384.0" r="38" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="74" y="392.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">貼る</text>
+  <rect x="124" y="344" width="270" height="80" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="259" y="377.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">LINEの注文の文を</text>
+  <text x="259" y="405.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">そのまま貼る</text>
+  <line x1="402" y1="384.0" x2="428" y2="384.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M426,373.0 L426,395.0 L440,384.0 Z" fill="#2F5D8C"/>
+  <rect x="446" y="344" width="162" height="80" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="527" y="377.0" font-size="20" fill="#3B7D3A" font-weight="bold" text-anchor="middle">注文表と</text>
+  <text x="527" y="405.0" font-size="20" fill="#3B7D3A" font-weight="bold" text-anchor="middle">請求書の下書き</text>
+  <circle cx="74" cy="494.0" r="38" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="74" y="502.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">声</text>
+  <rect x="124" y="454" width="270" height="80" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="259" y="487.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">「梨を200kg、</text>
+  <text x="259" y="515.0" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="middle">A品が8割」</text>
+  <line x1="402" y1="494.0" x2="428" y2="494.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M426,483.0 L426,505.0 L440,494.0 Z" fill="#2F5D8C"/>
+  <rect x="446" y="454" width="162" height="80" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="527" y="501.0" font-size="20" fill="#3B7D3A" font-weight="bold" text-anchor="middle">収穫の記録</text>
+  <text x="32" y="570" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">足りないこと（どの畑か、何人か など）は、</text>
+  <text x="32" y="598" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">AIが1つだけ聞き返します。</text>
+</svg>

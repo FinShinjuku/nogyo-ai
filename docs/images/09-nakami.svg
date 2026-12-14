@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 573.0" width="640" height="573.0" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">プラグインの中身</title>
+  <desc id="d">5つのスキルと、それぞれが書き込むダッシュボードのタブ。</desc>
+  <rect x="1" y="1" width="638" height="571.0" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">中身は5つの道具（スキル）です</text>
+  <text x="32" y="100.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">作る人・手伝う人向けの図です。</text>
+  <line x1="32" y1="113.0" x2="608" y2="113.0" stroke="#3B7D3A" stroke-width="3"/>
+  <rect x="150" y="143.0" width="340" height="84" rx="14" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="320" y="179.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">立て直し相談（入口）</text>
+  <text x="320" y="209.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">skills/tatenaoshi</text>
+  <line x1="320" y1="231.0" x2="320" y2="259.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M309,257.0 L331,257.0 L320,271.0 Z" fill="#2F5D8C"/>
+  <rect x="42" y="277.0" width="176" height="120" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="130" y="313.0" font-size="21" fill="#2B2B2B" font-weight="bold" text-anchor="middle">お金と税金</text>
+  <text x="130" y="341.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">okane-zeikin</text>
+  <text x="130" y="377.0" font-size="19" fill="#3B7D3A" font-weight="normal" text-anchor="middle">→ お金・税金</text>
+  <rect x="232" y="277.0" width="176" height="120" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="320" y="313.0" font-size="21" fill="#2B2B2B" font-weight="bold" text-anchor="middle">注文と出荷</text>
+  <text x="320" y="341.0" font-size="17" fill="#5E5E5E" font-weight="normal" text-anchor="middle">kokyaku-shukka</text>
+  <text x="320" y="377.0" font-size="19" fill="#3B7D3A" font-weight="normal" text-anchor="middle">→ 顧客・注文</text>
+  <rect x="422" y="277.0" width="176" height="120" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="510" y="313.0" font-size="21" fill="#2B2B2B" font-weight="bold" text-anchor="middle">作業日誌</text>
+  <text x="510" y="341.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">nisshi</text>
+  <text x="510" y="377.0" font-size="19" fill="#3B7D3A" font-weight="normal" text-anchor="middle">→ 収量・変化</text>
+  <line x1="130" y1="401.0" x2="130" y2="429.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M119,427.0 L141,427.0 L130,441.0 Z" fill="#2F5D8C"/>
+  <line x1="320" y1="401.0" x2="320" y2="429.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M309,427.0 L331,427.0 L320,441.0 Z" fill="#2F5D8C"/>
+  <line x1="510" y1="401.0" x2="510" y2="429.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M499,427.0 L521,427.0 L510,441.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="447.0" width="576" height="96" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="320.0" y="487.0" font-size="22" fill="#3B7D3A" font-weight="bold" text-anchor="middle">ダッシュボードとスプレッドシート</text>
+  <text x="320.0" y="519.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">skills/dashboard（scripts/nogyo.py で作る）</text>
+</svg>

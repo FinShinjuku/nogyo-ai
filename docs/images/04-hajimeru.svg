@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 964" width="640" height="964" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">最初の会話</title>
+  <desc id="d">最初のひとことと、農業AIが聞く5つの質問、そのあと届くもの。</desc>
+  <rect x="1" y="1" width="638" height="962" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">最初は、このひとことから始めます</text>
+  <line x1="32" y1="84" x2="608" y2="84" stroke="#3B7D3A" stroke-width="3"/>
+  <rect x="150" y="114" width="458" height="132" rx="22" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="170" y="146" font-size="19" fill="#5E5E5E" font-weight="bold" text-anchor="start">あなた</text>
+  <text x="170" y="184" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">農園の立て直しを相談したい。</text>
+  <text x="170" y="220" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">米と梨を作っています。</text>
+  <rect x="32" y="268" width="458" height="132" rx="22" fill="#E7EEF6" stroke="#2F5D8C" stroke-width="2"/>
+  <text x="52" y="300" font-size="19" fill="#2F5D8C" font-weight="bold" text-anchor="start">農業AI</text>
+  <text x="52" y="338" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">最初に5つだけ聞きます。</text>
+  <text x="52" y="374" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">1つずつ答えてください。</text>
+  <circle cx="76" cy="446" r="18" fill="#2F5D8C"/>
+  <text x="76" y="454" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+  <text x="110" y="454" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">作っている作物と、だいたいの広さ</text>
+  <circle cx="76" cy="496" r="18" fill="#2F5D8C"/>
+  <text x="76" y="504" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+  <text x="110" y="504" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">いちばんの困りごと</text>
+  <circle cx="76" cy="546" r="18" fill="#2F5D8C"/>
+  <text x="76" y="554" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+  <text x="110" y="554" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">一緒に働いている人の数</text>
+  <circle cx="76" cy="596" r="18" fill="#2F5D8C"/>
+  <text x="76" y="604" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+  <text x="110" y="604" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">主な売り先</text>
+  <circle cx="76" cy="646" r="18" fill="#2F5D8C"/>
+  <text x="76" y="654" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+  <text x="110" y="654" font-size="22" fill="#2B2B2B" font-weight="normal" text-anchor="start">通帳にあるお金（だいたいでよい）</text>
+  <rect x="32" y="682" width="576" height="66" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="320.0" y="724" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">答えたくない質問は飛ばせます。声で答えても大丈夫です。</text>
+  <line x1="320.0" y1="754" x2="320.0" y2="786" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M309.0,784 L331.0,784 L320.0,798 Z" fill="#2F5D8C"/>
+  <rect x="32" y="804" width="576" height="130" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="320.0" y="844" font-size="22" fill="#3B7D3A" font-weight="bold" text-anchor="middle">すぐに届くもの</text>
+  <text x="320.0" y="880" font-size="21" fill="#2B2B2B" font-weight="normal" text-anchor="middle">弱いところの見立てと、最初の一歩（1つ）</text>
+  <text x="320.0" y="912" font-size="21" fill="#2B2B2B" font-weight="normal" text-anchor="middle">ダッシュボードのリンク</text>
+</svg>

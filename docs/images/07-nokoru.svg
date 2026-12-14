@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 530" width="640" height="530" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">記録はどこに残るか</title>
+  <desc id="d">会話の内容はダッシュボードのページに入り、次の会話はそこから続きを始めます。</desc>
+  <rect x="1" y="1" width="638" height="528" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">話した内容は、消えずに次へ続きます</text>
+  <line x1="32" y1="84" x2="608" y2="84" stroke="#3B7D3A" stroke-width="3"/>
+  <rect x="32" y="114" width="260" height="90" rx="14" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="162" y="152" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="middle">今日の会話</text>
+  <text x="162" y="184" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="middle">話したこと・数字</text>
+  <line x1="300" y1="159" x2="328" y2="159" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M326,148 L326,170 L340,159 Z" fill="#2F5D8C"/>
+  <rect x="348" y="114" width="260" height="90" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <text x="478" y="152" font-size="22" fill="#3B7D3A" font-weight="bold" text-anchor="middle">ダッシュボード</text>
+  <text x="478" y="184" font-size="19" fill="#2B2B2B" font-weight="normal" text-anchor="middle">記録が丸ごと入っている</text>
+  <line x1="478" y1="210" x2="478" y2="242" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M467,240 L489,240 L478,254 Z" fill="#2F5D8C"/>
+  <rect x="348" y="260" width="260" height="90" rx="14" fill="#E7EEF6" stroke="#2F5D8C" stroke-width="2"/>
+  <text x="478" y="298" font-size="22" fill="#2F5D8C" font-weight="bold" text-anchor="middle">スプレッドシート</text>
+  <text x="478" y="330" font-size="19" fill="#2B2B2B" font-weight="normal" text-anchor="middle">同じ中身を表で</text>
+  <rect x="32" y="380" width="576" height="120" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="52" y="418" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">次の会話では</text>
+  <text x="52" y="454" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="start">ダッシュボードのリンクを貼って「続きから」と</text>
+  <text x="52" y="482" font-size="20" fill="#2B2B2B" font-weight="normal" text-anchor="start">言うと、前回の続きから始まります。</text>
+</svg>
