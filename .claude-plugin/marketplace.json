@@ -1,0 +1,17 @@
+{
+  "name": "nogyo-ai",
+  "owner": {
+    "name": "FinShinjuku"
+  },
+  "metadata": {
+    "description": "農業AI（農園の立て直しと経営管理のためのプラグイン）"
+  },
+  "plugins": [
+    {
+      "name": "nogyo-ai",
+      "source": "./",
+      "description": "農家さんの悩みを聞き取り、松本メソッドに沿って農園の立て直し計画を作り、AIによる省力化を勧め、経営のダッシュボードを毎回最新にする。",
+      "version": "0.1.0"
+    }
+  ]
+}

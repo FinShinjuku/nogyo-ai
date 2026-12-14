@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "farm": {
+    "name": "やまびこ農園（架空の例）",
+    "form": "個人(青色)",
+    "fiscal_month": 12,
+    "invoice": "未登録",
+    "invoice_number": "",
+    "employees": true,
+    "people": [
+      {
+        "role": "経営者",
+        "count": 1
+      },
+      {
+        "role": "家族",
+        "count": 1
+      },
+      {
+        "role": "パート",
+        "count": 3
+      }
+    ],
+    "sales_channels": [
+      {
+        "name": "JA",
+        "share_pct": 60
+      },
+      {
+        "name": "直売所",
+        "share_pct": 25
+      },
+      {
+        "name": "LINE・電話の直接注文",
+        "share_pct": 15
+      }
+    ],
+    "main_trouble": "収穫期に経営者が袋詰めと配達に追われ、見回りができない",
+    "goal_3y": "経営者が週に2日は現場を離れて、売り先づくりと計画に時間を使える"
+  },
+  "hearing": {
+    "done": [
+      "農園の形",
+      "困りごと",
+      "4つの指標"
+    ],
+    "skipped": [],
+    "next_question": "枝豆の袋詰めは1時間に何袋できれば合格ですか"
+  },
+  "crops": [
+    {
+      "id": "kome",
+      "name": "米",
+      "type": "米",
+      "unit": "kg",
+      "unit_note": "1俵＝60kg",
+      "area_a": 300
+    },
+    {
+      "id": "edamame",
+      "name": "枝豆",
+      "type": "野菜",
+      "unit": "袋",
+      "unit_note": "1袋＝300g"
+    },
+    {
+      "id": "nashi",
+      "name": "梨",
+      "type": "果実",
+      "unit": "kg",
+      "area_a": 80,
+      "note": "品種2つ、樹齢10〜25年"
+    }
+  ],
+  "fields": [
+    {
+      "id": "e1",
+      "name": "東の畑",
+      "area_a": 30,
+      "crop_id": "edamame"
+    },
+    {
+      "id": "e2",
+      "name": "川沿いの畑",
+      "area_a": 20,
+      "crop_id": "edamame"
+    }
+  ],
+  "targets": [
+    {
+      "crop_id": "kome",
+      "qty": 540,
+      "per": "10a"
+    },
+    {
+      "crop_id": "edamame",
+      "qty": 2000,
+      "per": "10a"
+    }
+  ],
+  "harvests": [
+    {
+      "date": "2025-09-20",
+      "crop_id": "kome",
+      "season": "2025年産",
+      "qty": 15600
+    },
+    {
+      "date": "2026-09-22",
+      "crop_id": "kome",
+      "season": "2026年産",
+      "qty": 14700
+    },
+    {
+      "date": "2026-07-20",
+      "field_id": "e1",
+      "crop_id": "edamame",
+      "season": "2026夏作",
+      "qty": 5200
+    },
+    {
+      "date": "2026-07-25",
+      "field_id": "e2",
+      "crop_id": "edamame",
+      "season": "2026夏作",
+      "qty": 2900
+    },
+    {
+      "date": "2025-08-25",
+      "crop_id": "nashi",
+      "season": "2025年",
+      "qty": 16000
+    },
+    {
+      "date": "2026-08-25",
+      "crop_id": "nashi",
+      "season": "2026年",
+      "qty": 13500
+    }
+  ],
+  "diary": [
+    {
+      "date": "2026-12-01",
+      "field_id": "",
+      "crop_id": "nashi",
+      "work": "剪定の準備",
+      "people": "経営者1",
+      "hours": 2,
+      "note": "",
+      "alert": ""
+    }
+  ],
+  "kpi": {
+    "収量": {
+      "score": 3,
+      "why": "米の10aあたりは目標の9割。梨は前の年より16%少ない"
+    },
+    "品質": {
+      "score": 4,
+      "why": "米は1等がほとんど。梨のA品の割合は未測定"
+    },
+    "効率": {
+      "score": 2,
+      "why": "枝豆の袋詰めと配達に、収穫期は毎日4時間かかっている（本人の話）"
+    },
+    "安定": {
+      "score": 3,
+      "why": "梨は年によって量が大きく変わる"
+    }
+  },
+  "issues": [
+    {
+      "category": "役割",
+      "text": "経営者が袋詰めと配達を毎日やっている",
+      "evidence": "収穫期は朝の見回りができない（本人の話）"
+    },
+    {
+      "category": "基準",
+      "text": "袋詰めの重さと見た目の合格の線が人によって違う",
+      "evidence": "直売所から重さのばらつきを言われた"
+    },
+    {
+      "category": "管理",
+      "text": "注文を紙とLINEで受けていて、受け忘れがある",
+      "evidence": "この夏に2件"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "crop_id": "edamame",
+      "period": "7月",
+      "name": "収穫",
+      "now": {
+        "経営者": "●",
+        "パート": "○"
+      },
+      "future": {
+        "リーダー": "●",
+        "パート": "○"
+      },
+      "goal": {
+        "type": "出来ばえ",
+        "text": "さやのふくらみがそろった株だけを抜く"
+      },
+      "head_only": false,
+      "ai": {
+        "class": "基準を作って人に任せる"
+      }
+    },
+    {
+      "id": "t2",
+      "crop_id": "edamame",
+      "period": "7月",
+      "name": "袋詰め",
+      "now": {
+        "経営者": "●",
+        "パート": "○"
+      },
+      "future": {
+        "パート": "●"
+      },
+      "goal": {
+        "type": "速さ",
+        "text": "1時間に60袋（例）"
+      },
+      "head_only": false,
+      "ai": {
+        "class": "基準を作って人に任せる"
+      }
+    },
+    {
+      "id": "t3",
+      "crop_id": "edamame",
+      "period": "7月",
+      "name": "収穫の適期の判断",
+      "now": {
+        "経営者": "●"
+      },
+      "future": {
+        "経営者": "●"
+      },
+      "goal": {},
+      "head_only": true,
+      "ai": {
+        "class": "経営者が判断する"
+      }
+    },
+    {
+      "id": "t4",
+      "crop_id": "",
+      "period": "通年",
+      "name": "LINE・電話の注文の受付と記録",
+      "now": {
+        "経営者": "●",
+        "家族": "○"
+      },
+      "future": {
+        "家族": "●"
+      },
+      "goal": {
+        "type": "回数",
+        "text": "受けたその日に注文表へ入れる"
+      },
+      "head_only": false,
+      "ai": {
+        "class": "AIに任せる"
+      }
+    },
+    {
+      "id": "t5",
+      "crop_id": "nashi",
+      "period": "12月",
+      "name": "剪定",
+      "now": {
+        "経営者": "●"
+      },
+      "future": {
+        "経営者": "●",
+        "リーダー": "○"
+      },
+      "goal": {},
+      "head_only": true,
+      "ai": {
+        "class": "経営者が判断する"
+      }
+    }
+  ],
+  "ai_plan": [
+    {
+      "id": "a1",
+      "task_id": "t4",
+      "name": "LINEの注文文面から注文表を作る",
+      "area": "受注・出荷",
+      "status": "試し中",
+      "ease": 1,
+      "hours_now_month": 10,
+      "hours_saved_month": null,
+      "cost": "無料（今のLINEのまま）",
+      "measure": "注文1件の記録にかかる時間と、受け忘れの件数"
+    },
+    {
+      "id": "a2",
+      "task_id": "",
+      "name": "通帳の写真から帳簿づけ",
+      "area": "お金",
+      "status": "提案",
+      "ease": 1,
+      "cost": "無料",
+      "measure": "月末の記帳にかかる時間"
+    },
+    {
+      "id": "a3",
+      "task_id": "t2",
+      "name": "袋詰めを撮って手順書と確認表にする",
+      "area": "教育",
+      "status": "提案",
+      "ease": 1,
+      "cost": "無料",
+      "measure": "説明時間・手直し件数・1時間の作業量"
+    }
+  ],
+  "first_step": {
+    "task_id": "t2",
+    "name": "枝豆の袋詰めを1本の動画にして、パートさんに任せる",
+    "measure": {
+      "説明にかかった時間（分）": {
+        "before": 40,
+        "after": null
+      },
+      "手直しの件数（1日）": {
+        "before": 12,
+        "after": null
+      },
+      "1時間の作業量（袋）": {
+        "before": 45,
+        "after": null
+      }
+    }
+  },
+  "money": {
+    "rules": "JAの精算は精算書の内訳で記録し、通帳の同じ入金は取り込まない",
+    "balance": {
+      "date": "2026-11-30",
+      "amount": 1850000
+    },
+    "entries": [],
+    "forecast": [
+      {
+        "month": "2026-12",
+        "in": 0,
+        "out": 420000,
+        "basis": "肥料の支払い・パート代・返済（予定）"
+      },
+      {
+        "month": "2027-01",
+        "in": 380000,
+        "out": 260000,
+        "basis": "JAの追加の精算（通知あり）"
+      },
+      {
+        "month": "2027-02",
+        "in": 0,
+        "out": 250000,
+        "basis": "前年の同じ月の実績"
+      }
+    ]
+  },
+  "tax": {
+    "deadlines": [],
+    "points": [
+      {
+        "what": "2026年6月に乗用の草刈り機を買った（補助金なし）",
+        "ask": "何年で経費にするか、少額の特例は使えるか",
+        "by": "2027-02-15"
+      }
+    ],
+    "assets": []
+  },
+  "customers": [
+    {
+      "id": "c1",
+      "name": "Aさん（架空）",
+      "channel": "LINE",
+      "interval_days": 30,
+      "last_order": "2026-10-05",
+      "last_contact": "2026-10-05",
+      "next_contact": "2026-11-05"
+    },
+    {
+      "id": "c2",
+      "name": "B食堂（架空）",
+      "channel": "電話",
+      "interval_days": 14,
+      "last_order": "2026-12-01",
+      "last_contact": "2026-12-01",
+      "next_contact": "2026-12-15"
+    },
+    {
+      "id": "c3",
+      "name": "道の駅（架空）",
+      "channel": "直売所",
+      "interval_days": 7,
+      "last_order": "2026-12-08",
+      "last_contact": "2026-12-08",
+      "next_contact": "2026-12-15"
+    },
+    {
+      "id": "c4",
+      "name": "JA",
+      "channel": "JA"
+    }
+  ],
+  "orders": [
+    {
+      "id": "o1",
+      "date": "2026-10-05",
+      "customer_id": "c1",
+      "channel": "LINE",
+      "items": [
+        {
+          "crop_id": "kome",
+          "qty": 30,
+          "unit": "kg",
+          "price": 600
+        }
+      ],
+      "ship_date": "2026-10-07",
+      "status": "入金済"
+    },
+    {
+      "id": "o2",
+      "date": "2026-11-20",
+      "customer_id": "c2",
+      "channel": "電話",
+      "items": [
+        {
+          "crop_id": "kome",
+          "qty": 60,
+          "unit": "kg",
+          "price": 550
+        }
+      ],
+      "ship_date": "2026-11-22",
+      "status": "請求済",
+      "due_date": "2026-12-10"
+    },
+    {
+      "id": "o3",
+      "date": "2026-12-01",
+      "customer_id": "c2",
+      "channel": "電話",
+      "items": [
+        {
+          "crop_id": "kome",
+          "qty": 60,
+          "unit": "kg",
+          "price": 550
+        }
+      ],
+      "ship_date": "2026-12-16",
+      "status": "受付"
+    },
+    {
+      "id": "o4",
+      "date": "2026-12-08",
+      "customer_id": "c3",
+      "channel": "直売所",
+      "items": [
+        {
+          "crop_id": "kome",
+          "qty": 40,
+          "unit": "袋",
+          "price": 1800
+        }
+      ],
+      "ship_date": "2026-12-15",
+      "status": "出荷待ち"
+    }
+  ],
+  "inventory": [
+    {
+      "crop_id": "kome",
+      "qty": 2400,
+      "unit": "kg",
+      "date": "2026-12-10"
+    }
+  ],
+  "next_actions": [
+    "枝豆の袋詰めを、来年の収穫初日にスマホで撮る",
+    "LINEの注文は、届いたら文面をそのまま貼ってもらう"
+  ],
+  "next_data": [
+    "梨のA品・B品の割合（2026年）",
+    "米の作業ごとの時間（田植えと刈り取り）"
+  ],
+  "dashboard": {
+    "artifact": "",
+    "updated": ""
+  },
+  "history": []
+}
