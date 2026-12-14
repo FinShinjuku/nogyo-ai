@@ -6,10 +6,10 @@
 | --- | --- |
 | `farm` | 農園の名前、経営の形（`個人(青色)`・`個人(白色)`・`法人`・`不明`）、決算月（法人）、インボイス（`登録`・`未登録`・`不明`）と登録番号、人を雇っているか（`employees`）、働く人（役割と人数）、売り先と割合、いちばんの困りごと、3年後の姿 |
 | `hearing` | 聞き終えた項目（`done`）、飛ばした項目（`skipped`）、次に聞くこと |
-| `crops` | 作物。`id`、`name`、`type`（`米`・`野菜`・`果実`）、`unit`（収穫量の単位）、`unit_note`（換算の目安）、`area_a`（面積、アール）、`note` |
+| `crops` | 作物。`id`、`name`、`cycle`（作期の数え方：`年1作`・`年に何作`・`長く取り続ける`・`永年作物`）、`unit`（収穫量の単位）、`unit_note`（換算の目安）、`quality`（品質の見方）、`storage`（貯蔵して売るなら true）、`area_a`（面積、アール）、`note`（品種・樹齢・施設か露地か など）。作物の種類は問いません。前の版の `type`（`米`・`野菜`・`果実`）が残っているデータは、それぞれ `年1作`・`年に何作`・`永年作物` として読みます |
 | `fields` | 畑（圃場）。`id`、`name`、`area_a`、`crop_id` |
 | `targets` | 収穫量の目標。`crop_id`、`season`（空ならどの作期にも使う）、`qty`、`per`（`10a` か `total`） |
-| `harvests` | 収穫の記録。`date`、`field_id`、`crop_id`、`season`、`qty`、`unit`、`grade`（品質の内訳）、`note` |
+| `harvests` | 収穫の記録。`date`、`field_id`、`crop_id`、`season`（作期の名前。`年に何作` の作物は「2026春作」のように年から始め、去年の同じ作と比べられるようにする）、`qty`、`unit`、`grade`（品質の内訳）、`note` |
 | `diary` | 作業日誌。`date`、`field_id`、`crop_id`、`work`、`people`、`hours`、`note`、`alert`（すぐ見てほしい異常） |
 | `kpi` | 4つの指標（`収量`・`品質`・`効率`・`安定`）ごとの `score`（1〜5）と `why`（根拠） |
 | `issues` | 原因の見立て。`category`（`作業`・`役割`・`目標`・`基準`・`教育`・`管理`）、`text`、`evidence` |
@@ -17,7 +17,7 @@
 | `ai_plan` | AIでの省力化。`id`、`task_id`、`name`、`area`、`status`（`提案`・`試し中`・`定着`・`見送り`）、`ease`（1〜3）、`hours_now_month`、`hours_saved_month`（測ったときだけ）、`cost`、`measure` |
 | `first_step` | 最初の一歩。`task_id`、`name`、`measure`（測るものごとに `before` と `after`） |
 | `money.rules` | 入出金の記録の決まり（JAの精算書と通帳の扱いなど） |
-| `money.balance` | 手元のお金。`date`、`amount` |
+| `money.balance` | 手元のお金。`date`、`amount`、`note`（最初の聞き取りで「だいたい」と答えたものは「だいたい（本人の話）」と書き、通帳を見せてもらったら直す） |
 | `money.entries` | 入出金。`date`、`kind`（`入金`・`出金`）、`amount`、`category`、`partner`、`crop_id`、`memo`、`source` |
 | `money.forecast` | 見込み（予定）。`month`（残高の日より後の月）、`in`、`out`（借入れや返済も含めた口座の出入り全部）、`basis`（根拠。根拠のない見込みは入れない） |
 | `tax.deadlines` | 期限。`date`、`name`、`note`、`auto`（道具が入れた目安なら true）、`done` |

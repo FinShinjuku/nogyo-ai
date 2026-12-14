@@ -51,7 +51,9 @@
     {
       "id": "kome",
       "name": "米",
-      "type": "米",
+      "cycle": "年1作",
+      "quality": "1等の割合",
+      "storage": true,
       "unit": "kg",
       "unit_note": "1俵＝60kg",
       "area_a": 300
@@ -59,14 +61,16 @@
     {
       "id": "edamame",
       "name": "枝豆",
-      "type": "野菜",
+      "cycle": "年に何作",
+      "quality": "規格に入った割合",
       "unit": "袋",
       "unit_note": "1袋＝300g"
     },
     {
       "id": "nashi",
       "name": "梨",
-      "type": "果実",
+      "cycle": "永年作物",
+      "quality": "A品の割合",
       "unit": "kg",
       "area_a": 80,
       "note": "品種2つ、樹齢10〜25年"
