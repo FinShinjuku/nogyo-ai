@@ -28,7 +28,7 @@
 | `inventory` | 在庫。`crop_id`、`qty`、`unit`、`date` |
 | `next_actions` | 次の一歩（多くても3つ） |
 | `next_data` | 次に集める数字 |
-| `dashboard` | 公開したページの識別子（`artifact`）と最終更新 |
+| `dashboard` | 公開したページの識別子（`artifact`）、スプレッドシートのIDとURL（`sheet_id`・`sheet_url`）、最終更新 |
 | `history` | 更新のたびの要約と数字。道具が書くので手で直しません |
 
 入出金のCSV（`nogyo.py import-money` で取り込む形）の見出しは次のとおりです。
