@@ -32,6 +32,10 @@ ISSUE_NAMES = ["作業", "役割", "目標", "基準", "教育", "管理"]
 ORDER_STATUSES = ["受付", "出荷待ち", "出荷済", "請求済", "入金済", "取消"]
 AI_STATUSES = ["提案", "試し中", "定着", "見送り"]
 OWNER_ROLE = "経営者"
+# 作期の数え方（どの作物でも、この4つのどれか）
+CYCLES = ("年1作", "年に何作", "長く取り続ける", "永年作物")
+# 前の版のデータ（type が 米・野菜・果実）から作期の数え方を決める
+TYPE_TO_CYCLE = {"米": "年1作", "野菜": "年に何作", "果実": "永年作物"}
 
 # 信号の色（状態にだけ使う）：赤＝危ない、黄＝注意、緑＝問題なし
 RED = "#d32f2f"
@@ -144,14 +148,30 @@ def fmt(v, digits=0):
     return f"{int(round(v)):,}"
 
 
+# ---------- 作物の特徴 ----------
+
+def crop_cycle(c):
+    """作期の数え方。cycle がなければ、前の版の type から決める。"""
+    return c.get("cycle") or TYPE_TO_CYCLE.get(c.get("type"))
+
+
+def same_season_last_year(season):
+    """「2026春作」→「2025春作」。年が書かれていなければ None。"""
+    m = re.match(r"(\d{4})(.*)", str(season or ""))
+    return f"{int(m.group(1)) - 1}{m.group(2)}" if m else None
+
+
 # ---------- 確かめ ----------
 
 def check(data):
     problems = []
     crop_ids = {c.get("id") for c in data["crops"]}
     for c in data["crops"]:
-        if c.get("type") not in ("米", "野菜", "果実"):
-            problems.append(f"作物「{c.get('name')}」の type は 米・野菜・果実 のどれかにしてください")
+        cyc = c.get("cycle")
+        if cyc and cyc not in CYCLES:
+            problems.append(f"作物「{c.get('name')}」の cycle（作期の数え方）は {'・'.join(CYCLES)} のどれかにしてください")
+        if not crop_cycle(c):
+            problems.append(f"作物「{c.get('name')}」の cycle（作期の数え方：{'・'.join(CYCLES)}）がありません")
         if not c.get("unit"):
             problems.append(f"作物「{c.get('name')}」の unit（収穫量の単位）がありません")
     for h in data["harvests"]:
@@ -735,7 +755,7 @@ def money_status(ol):
     return "green", f"{month_label(ol['known_until'])}までお金は足りる見込みです", f"いちばん少ない{month_label(low['month'])}でも{man(low['bal'])}円残ります"
 
 
-def crop_status(row_last, row_prev):
+def crop_status(row_last, row_prev, label="前の作"):
     """作物の収量の状態。赤：前の作より10%以上減った・目標の9割未満、黄：減った・目標に届かない・比べる記録がない、緑：それ以外。"""
     pct = None
     if row_prev and row_prev["qty"]:
@@ -752,7 +772,7 @@ def crop_status(row_last, row_prev):
         level = "green"
     parts = []
     if pct is not None:
-        parts.append(f"前の作より{'+' if pct > 0 else ''}{pct:.0f}%")
+        parts.append(f"{label}より{'+' if pct > 0 else ''}{pct:.0f}%")
     if ratio is not None:
         parts.append(f"目標の{ratio * 100:.0f}%")
     if not parts:
@@ -931,14 +951,25 @@ def money_panel(data, today, ol):
 
 
 def crop_rows(data):
-    """作物ごとに (作物, 最近3作期の行, 状態, 理由, 増減%)。"""
+    """作物ごとに (作物, 最近3作期の行, 状態, 理由, 増減%, 目標比, 比べた相手)。
+    年に何作も回す作物は、去年の同じ作（「2026春作」なら「2025春作」）と比べる。
+    それ以外は、すぐ前の作と比べる。"""
     summary = harvest_summary(data)
     res = []
     for c in data["crops"]:
-        rows = [r for r in summary if r["crop"] is c][-3:]
-        if rows:
-            lv, why, pct, ratio = crop_status(rows[-1], rows[-2] if len(rows) > 1 else None)
-            res.append((c, rows, lv, why, pct, ratio))
+        all_rows = [r for r in summary if r["crop"] is c]
+        if not all_rows:
+            continue
+        last, prev, label = all_rows[-1], None, "前の作"
+        if crop_cycle(c) == "年に何作":
+            key = same_season_last_year(last["season"])
+            prev = next((r for r in all_rows if r["season"] == key), None)
+            label = "去年の同じ作"
+        elif len(all_rows) > 1:
+            prev = all_rows[-2]
+        lv, why, pct, ratio = crop_status(last, prev, label)
+        shown = [prev, last] if (label == "去年の同じ作" and prev) else all_rows[-3:]
+        res.append((c, shown, lv, why, pct, ratio, label))
     return res
 
 
@@ -947,11 +978,11 @@ def crop_overall(items):
         return "yellow", "収穫の記録がまだありません", "「今日は○○を何キロ取った」と話すだけで記録できます"
     lv = worst([i[2] for i in items])
     if lv == "green":
-        return "green", "どの作物も前の作と同じか、増えています", "このまま記録を続けてください"
+        return "green", "どの作物も、比べた作と同じか増えています", "このまま記録を続けてください"
     def phrase(i):
-        c, _, _, _, pct, ratio = i
+        c, _, _, _, pct, ratio, label = i
         if pct is not None and pct < 0:
-            return f"{c.get('name')}が前の作より{-pct:.0f}%減"
+            return f"{c.get('name')}が{label}より{-pct:.0f}%減"
         if ratio is not None and ratio < 1:
             return f"{c.get('name')}が目標の{ratio * 100:.0f}%"
         return f"{c.get('name')}は比べる記録なし"
@@ -963,7 +994,7 @@ def crop_overall(items):
 def crop_panel(data):
     items = crop_rows(data)
     out = [signal(*crop_overall(items))]
-    for c, rows, lv, why, pct, ratio in items:
+    for c, rows, lv, why, pct, ratio, _label in items:
         unit = c.get("unit", "")
         last = rows[-1]
         per = f'10aあたり {fmt(round(last["per10a"]))} {unit}' if last["per10a"] is not None else ""
@@ -1036,8 +1067,9 @@ def farm_panel(data):
     rows = []
     for c in data["crops"]:
         ar = crop_area_a(data, c)
-        rows.append([c.get("name"), c.get("type"), (fmt(ar) + " a") if ar is not None else "—", c.get("unit")])
-    out.append(table(["作物", "型", "面積", "収穫量の単位"], rows, num_cols=(2,)))
+        rows.append([c.get("name"), crop_cycle(c) or "未記入", (fmt(ar) + " a") if ar is not None else "—", c.get("unit"),
+                     c.get("quality") or "", "する" if c.get("storage") else "", c.get("note") or ""])
+    out.append(table(["作物", "作期の数え方", "面積", "収穫量の単位", "品質の見方", "貯蔵して売る", "メモ"], rows, num_cols=(2,)))
     people = "、".join(f"{x.get('role')} {x.get('count')}人" for x in farm.get("people", []))
     channels = "、".join(f"{x.get('name')}" + (f" {x.get('share_pct')}%" if x.get("share_pct") is not None else "") for x in farm.get("sales_channels", []))
     out.append("<h2>人と売り先</h2>")
@@ -1298,7 +1330,7 @@ def sheet_tables(data, today):
             ["最終更新", (data.get("dashboard") or {}).get("updated")], ["", ""]]
     ms = money_status(ol)
     rows.append(["お金の状態", f"{LEVELS[ms[0]][0]}：{ms[1]}（{ms[2]}）"])
-    for c, _, lv, why, _, _ in crop_rows(data):
+    for c, _, lv, why, _, _, _ in crop_rows(data):
         rows.append([f"収量の状態（{c.get('name')}）", f"{LEVELS[lv][0]}：{why}"])
     for d in [d for d in data["diary"] if d.get("alert")][-5:]:
         rows.append(["すぐ見てほしいこと", f"{d.get('date')} {d.get('alert')}（対処は経営者・指導員に確かめる）"])

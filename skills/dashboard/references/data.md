@@ -6,10 +6,10 @@
 | --- | --- |
 | `farm` | 農園の名前、経営の形（`個人(青色)`・`個人(白色)`・`法人`・`不明`）、決算月（法人）、インボイス（`登録`・`未登録`・`不明`）と登録番号、人を雇っているか（`employees`）、働く人（役割と人数）、売り先と割合、いちばんの困りごと、3年後の姿 |
 | `hearing` | 聞き終えた項目（`done`）、飛ばした項目（`skipped`）、次に聞くこと |
-| `crops` | 作物。`id`、`name`、`type`（`米`・`野菜`・`果実`）、`unit`（収穫量の単位）、`unit_note`（換算の目安）、`area_a`（面積、アール）、`note` |
+| `crops` | 作物。`id`、`name`、`cycle`（作期の数え方：`年1作`・`年に何作`・`長く取り続ける`・`永年作物`）、`unit`（収穫量の単位）、`unit_note`（換算の目安）、`quality`（品質の見方）、`storage`（貯蔵して売るなら true）、`area_a`（面積、アール）、`note`（品種・樹齢・施設か露地か など）。作物の種類は問いません。前の版の `type`（`米`・`野菜`・`果実`）が残っているデータは、それぞれ `年1作`・`年に何作`・`永年作物` として読みます |
 | `fields` | 畑（圃場）。`id`、`name`、`area_a`、`crop_id` |
 | `targets` | 収穫量の目標。`crop_id`、`season`（空ならどの作期にも使う）、`qty`、`per`（`10a` か `total`） |
-| `harvests` | 収穫の記録。`date`、`field_id`、`crop_id`、`season`、`qty`、`unit`、`grade`（品質の内訳）、`note` |
+| `harvests` | 収穫の記録。`date`、`field_id`、`crop_id`、`season`（作期の名前。`年に何作` の作物は「2026春作」のように年から始め、去年の同じ作と比べられるようにする）、`qty`、`unit`、`grade`（品質の内訳）、`note` |
 | `diary` | 作業日誌。`date`、`field_id`、`crop_id`、`work`、`people`、`hours`、`note`、`alert`（すぐ見てほしい異常） |
 | `kpi` | 4つの指標（`収量`・`品質`・`効率`・`安定`）ごとの `score`（1〜5）と `why`（根拠） |
 | `issues` | 原因の見立て。`category`（`作業`・`役割`・`目標`・`基準`・`教育`・`管理`）、`text`、`evidence` |
