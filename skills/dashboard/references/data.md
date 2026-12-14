@@ -17,7 +17,7 @@
 | `ai_plan` | AIでの省力化。`id`、`task_id`、`name`、`area`、`status`（`提案`・`試し中`・`定着`・`見送り`）、`ease`（1〜3）、`hours_now_month`、`hours_saved_month`（測ったときだけ）、`cost`、`measure` |
 | `first_step` | 最初の一歩。`task_id`、`name`、`measure`（測るものごとに `before` と `after`） |
 | `money.rules` | 入出金の記録の決まり（JAの精算書と通帳の扱いなど） |
-| `money.balance` | 手元のお金。`date`、`amount` |
+| `money.balance` | 手元のお金。`date`、`amount`、`note`（最初の聞き取りで「だいたい」と答えたものは「だいたい（本人の話）」と書き、通帳を見せてもらったら直す） |
 | `money.entries` | 入出金。`date`、`kind`（`入金`・`出金`）、`amount`、`category`、`partner`、`crop_id`、`memo`、`source` |
 | `money.forecast` | 見込み（予定）。`month`（残高の日より後の月）、`in`、`out`（借入れや返済も含めた口座の出入り全部）、`basis`（根拠。根拠のない見込みは入れない） |
 | `tax.deadlines` | 期限。`date`、`name`、`note`、`auto`（道具が入れた目安なら true）、`done` |
