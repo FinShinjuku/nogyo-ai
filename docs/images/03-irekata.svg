@@ -1,54 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1089.0" width="640" height="1089.0" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 894.0" width="640" height="894.0" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
   <title id="t">農業AIの入れ方</title>
-  <desc id="d">Claude のアプリの設定から、6つの手順で入れます。</desc>
-  <rect x="1" y="1" width="638" height="1087.0" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
-  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">入れ方は、設定画面で6つの手順です</text>
-  <text x="32" y="100.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">用意するもの：Claude のアプリ（パソコン）と、Claude </text>
-  <text x="32" y="129.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">のアカウント</text>
-  <line x1="32" y1="142.0" x2="608" y2="142.0" stroke="#3B7D3A" stroke-width="3"/>
-  <rect x="32" y="172.0" width="576" height="102" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
-  <circle cx="76" cy="223.0" r="20" fill="#3B7D3A"/>
-  <text x="76" y="231.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
-  <text x="116" y="212.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">Claude のアプリを開き、</text>
-  <text x="116" y="244.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「設定」を押す</text>
-  <line x1="76" y1="276.0" x2="76" y2="292.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
-  <path d="M65,290.0 L87,290.0 L76,304.0 Z" fill="#2F5D8C"/>
-  <rect x="32" y="306.0" width="576" height="97" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
-  <circle cx="76" cy="354.5" r="20" fill="#3B7D3A"/>
-  <text x="76" y="362.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
-  <text x="116" y="346.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「プラグイン」を開く</text>
-  <text x="116" y="378.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">プラグイン＝Claude に足す道具のこと</text>
-  <line x1="76" y1="405.0" x2="76" y2="421.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
-  <path d="M65,419.0 L87,419.0 L76,433.0 Z" fill="#2F5D8C"/>
-  <rect x="32" y="435.0" width="576" height="161" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
-  <circle cx="76" cy="515.5" r="20" fill="#3B7D3A"/>
-  <text x="76" y="523.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
-  <text x="116" y="475.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「追加」→</text>
-  <text x="116" y="507.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「マーケットプレイスを追加」→</text>
-  <text x="116" y="539.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「リポジトリから追加」を選ぶ</text>
-  <text x="116" y="571.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">マーケットプレイス＝道具の置き場</text>
-  <line x1="76" y1="598.0" x2="76" y2="614.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
-  <path d="M65,612.0 L87,612.0 L76,626.0 Z" fill="#2F5D8C"/>
-  <rect x="32" y="628.0" width="576" height="156" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
-  <circle cx="76" cy="706.0" r="20" fill="#3B7D3A"/>
-  <text x="76" y="714.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
-  <text x="116" y="668.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">FinShinjuku/nogyo-ai</text>
-  <text x="116" y="700.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">と入れて追加する</text>
-  <text x="116" y="732.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">「自動的に同期」をオンにすると、</text>
-  <text x="116" y="759.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">いつも最新になります</text>
-  <line x1="76" y1="786.0" x2="76" y2="802.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
-  <path d="M65,800.0 L87,800.0 L76,814.0 Z" fill="#2F5D8C"/>
-  <rect x="32" y="816.0" width="576" height="84" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
-  <circle cx="76" cy="858.0" r="20" fill="#3B7D3A"/>
-  <text x="76" y="866.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
-  <text x="116" y="856.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">一覧の「nogyo-ai」の ＋ を押す</text>
-  <line x1="76" y1="902.0" x2="76" y2="918.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
-  <path d="M65,916.0 L87,916.0 L76,930.0 Z" fill="#2F5D8C"/>
-  <rect x="32" y="932.0" width="576" height="97" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
-  <circle cx="76" cy="980.5" r="20" fill="#3B7D3A"/>
-  <text x="76" y="988.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">6</text>
-  <text x="116" y="972.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">新しい会話を始める</text>
-  <text x="116" y="1004.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">これで使えます</text>
-  <text x="32" y="1055.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">画面の言葉は、アプリが新しくなると少し変わることがありま</text>
-  <text x="32" y="1082.55" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">す。</text>
+  <desc id="d">GitHub のURLを Claude に渡して、入れてもらいます。</desc>
+  <rect x="1" y="1" width="638" height="892.0" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">入れ方は、URLを渡して頼むだけです</text>
+  <text x="32" y="100.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">用意するもの：Claude のアプリと、Claude のアカウント</text>
+  <line x1="32" y1="113.0" x2="608" y2="113.0" stroke="#3B7D3A" stroke-width="3"/>
+  <rect x="32" y="143.0" width="576" height="136" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="211.0" r="20" fill="#3B7D3A"/>
+  <text x="76" y="219.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+  <text x="116" y="187.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">このURLを写す</text>
+  <rect x="116" y="207.0" width="470" height="52" rx="8" fill="#FFFFFF" stroke="#2F5D8C" stroke-width="2"/>
+  <text x="351" y="241.0" font-size="19" fill="#2F5D8C" font-weight="bold" text-anchor="middle">https://github.com/FinShinjuku/nogyo-ai</text>
+  <line x1="76" y1="281.0" x2="76" y2="297.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,295.0 L87,295.0 L76,309.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="311.0" width="576" height="190" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="406.0" r="20" fill="#3B7D3A"/>
+  <text x="76" y="414.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+  <text x="116" y="355.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">Claude に貼って、こう頼む</text>
+  <rect x="116" y="375.0" width="470" height="108" rx="20" fill="#FFF4DA" stroke="#E2C46E" stroke-width="2"/>
+  <text x="136" y="411.0" font-size="21" fill="#2B2B2B" font-weight="bold" text-anchor="start">このプラグインを入れて。</text>
+  <text x="136" y="447.0" font-size="19" fill="#2F5D8C" font-weight="normal" text-anchor="start">https://github.com/FinShinjuku/nogyo-ai</text>
+  <line x1="76" y1="503.0" x2="76" y2="519.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,517.0 L87,517.0 L76,531.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="533.0" width="576" height="138" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="602.0" r="20" fill="#3B7D3A"/>
+  <text x="76" y="610.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+  <text x="116" y="577.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">Claude が入れてくれる</text>
+  <text x="116" y="611.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">「許可しますか」と聞かれたら、</text>
+  <text x="116" y="638.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">中身を見て「許可」を押す</text>
+  <line x1="76" y1="673.0" x2="76" y2="689.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,687.0 L87,687.0 L76,701.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="703.0" width="576" height="111" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <circle cx="76" cy="758.5" r="20" fill="#3B7D3A"/>
+  <text x="76" y="766.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+  <text x="116" y="747.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">新しい会話を始める</text>
+  <text x="116" y="781.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">これで使えます</text>
+  <text x="32" y="840.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">うまくいかないときは、設定画面から入れる方法も</text>
+  <text x="32" y="868.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">あります（このページの「詳細を見る」）。</text>
 </svg>

@@ -160,34 +160,42 @@ for q, a in rows:
 s.save("02-dekiru.svg", y + 14)
 
 # 3. 入れ方 ---------------------------------------------------------------
-steps = [
-    ("Claude のアプリを開き、\n「設定」を押す", ""),
-    ("「プラグイン」を開く", "プラグイン＝Claude に足す道具のこと"),
-    ("「追加」→\n「マーケットプレイスを追加」→\n「リポジトリから追加」を選ぶ", "マーケットプレイス＝道具の置き場"),
-    ("FinShinjuku/nogyo-ai\nと入れて追加する", "「自動的に同期」をオンにすると、\nいつも最新になります"),
-    ("一覧の「nogyo-ai」の ＋ を押す", ""),
-    ("新しい会話を始める", "これで使えます"),
-]
-s = S("農業AIの入れ方", "Claude のアプリの設定から、6つの手順で入れます。")
-y = s.heading("入れ方は、設定画面で6つの手順です", "用意するもの：Claude のアプリ（パソコン）と、Claude のアカウント")
-for i, (a, b) in enumerate(steps, 1):
-    la = a.split("\n")
-    lb = b.split("\n") if b else []
-    h = max(84, 30 + len(la)*32 + len(lb)*27 + 8)
-    s.rect(32, y, W-64, h, C["lgreen"] if i == 6 else "#FAFAF7", C["green"] if i == 6 else C["line"])
-    s.circle_num(76, y + h/2, i)
-    ty = y + 40
-    for ln in la:
-        s.text(116, ty, ln, 22, C["ink"], "bold"); ty += 32
-    for ln in lb:
-        s.text(116, ty, ln, 19, C["sub"]); ty += 27
-    y += h
-    if i < len(steps):
-        s.arrow_down(76, y + 2, y + 30)
-        y += 32
+s = S("農業AIの入れ方", "GitHub のURLを Claude に渡して、入れてもらいます。")
+y = s.heading("入れ方は、URLを渡して頼むだけです", "用意するもの：Claude のアプリと、Claude のアカウント")
+# 1. URL を写す
+def step(n, title, sub, y, fill="#FAFAF7", line=None):
+    lb = sub.split("\n") if sub else []
+    h = 40 + 34 + len(lb) * 27 + 10
+    s.rect(32, y, W-64, h, fill, line or C["line"])
+    s.circle_num(76, y + h/2, n)
+    s.text(116, y + 44, title, 22, C["ink"], "bold")
+    for j, ln in enumerate(lb):
+        s.text(116, y + 78 + j * 27, ln, 19, C["sub"])
+    return y + h
+s.rect(32, y, W-64, 136, "#FAFAF7", C["line"])
+s.circle_num(76, y + 68, 1)
+s.text(116, y + 44, "このURLを写す", 22, C["ink"], "bold")
+s.rect(116, y + 64, 470, 52, "#FFFFFF", C["blue"], r=8)
+s.text(351, y + 98, "https://github.com/FinShinjuku/nogyo-ai", 19, C["blue"], "bold", "middle")
+y += 136
+s.arrow_down(76, y + 2, y + 30); y += 32
+# 2. Claude に頼む（吹き出し）
+y0 = y
+s.rect(32, y, W-64, 190, "#FAFAF7", C["line"])
+s.circle_num(76, y + 95, 2)
+s.text(116, y + 44, "Claude に貼って、こう頼む", 22, C["ink"], "bold")
+s.rect(116, y + 64, 470, 108, C["farm"], C["farmline"], r=20)
+s.text(136, y + 100, "このプラグインを入れて。", 21, C["ink"], "bold")
+s.text(136, y + 136, "https://github.com/FinShinjuku/nogyo-ai", 19, C["blue"])
+y += 190
+s.arrow_down(76, y + 2, y + 30); y += 32
+y = step(3, "Claude が入れてくれる", "「許可しますか」と聞かれたら、\n中身を見て「許可」を押す", y)
+s.arrow_down(76, y + 2, y + 30); y += 32
+y = step(4, "新しい会話を始める", "これで使えます", y, C["lgreen"], C["green"])
 y += 20
-s.para(32, y + 6, "画面の言葉は、アプリが新しくなると少し変わることがあります。", 19, W-64, C["sub"])
-s.save("03-irekata.svg", y + 40)
+s.text(32, y + 6, "うまくいかないときは、設定画面から入れる方法も", 19, C["sub"])
+s.text(32, y + 34, "あります（このページの「詳細を見る」）。", 19, C["sub"])
+s.save("03-irekata.svg", y + 60)
 
 # 4. はじめ方 ---------------------------------------------------------------
 s = S("最初の会話", "最初のひとことと、農業AIが聞く5つの質問、そのあと届くもの。")
