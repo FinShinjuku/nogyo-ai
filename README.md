@@ -16,7 +16,7 @@
 | 知りたいこと | 見る場所 |
 |---|---|
 | 何ができるの？ | [できること](#できること) |
-| どうやって入れるの？ | [入れ方](#入れ方)（URLを渡して頼むだけ） |
+| どうやって入れるの？ | [スマホで入れる](#スマホで入れる) ・ [パソコンで入れる](#パソコンで入れる) |
 | 最初に何を話すの？ | [最初の会話](#最初の会話) |
 | 毎日どう使うの？ | [使い方の流れ](#使い方の流れ) ・ [毎日の記録](#毎日の記録) |
 | ダッシュボードの見方は？ | [ダッシュボード](#ダッシュボード) |
@@ -48,6 +48,22 @@
 
 ## 入れ方
 
+### スマホで入れる
+
+![スマホのブラウザで claude.ai を開き、Customize、Plugins、Add marketplace、FinShinjuku/nogyo-ai の入力、Discover で Add、アプリで新しい会話、の5つの手順を示した図](docs/images/11-sumaho.svg)
+
+| 手順 | すること |
+|---|---|
+| 1 | Safari か Chrome で https://claude.ai を開き、いつもと同じアカウントでログインする |
+| 2 | 左のメニューから「Customize」→「Plugins」を開く（日本語の画面では「カスタマイズ」「プラグイン」） |
+| 3 | 「Add」→「Add marketplace」→「Add from a repository」を選び、`FinShinjuku/nogyo-ai` と入れる |
+| 4 | 「Discover」のタブで「nogyo-ai」を選び、「Add」を押す |
+| 5 | Claude アプリに戻り、新しい会話を始める |
+
+スマホの Claude アプリには、プラグインを入れる画面がありません。一度入れれば、同じアカウントのスマホのアプリでも使えます。
+
+### パソコンで入れる
+
 ![Claude に GitHub のURLを貼って「このプラグインを入れて」と頼み、許可を押して、新しい会話を始める、の4つの手順を示した図](docs/images/03-irekata.svg)
 
 Claude に、次の文をそのまま写して送ってください。
@@ -69,15 +85,15 @@ https://github.com/FinShinjuku/nogyo-ai
 </details>
 
 <details>
-<summary><b>詳細を見る：うまくいかないとき（設定画面から入れる）</b></summary>
+<summary><b>詳細を見る：うまくいかないとき（画面から入れる）</b></summary>
 
 | 手順 | すること |
 |---|---|
-| 1 | Claude のアプリを開き、「設定」を押す |
-| 2 | 「プラグイン」を開く |
-| 3 | 「追加」→「マーケットプレイスを追加」→「リポジトリから追加」を選ぶ（マーケットプレイス＝道具の置き場） |
-| 4 | `FinShinjuku/nogyo-ai` と入れて追加する。「自動的に同期」をオンにすると、いつも最新になります |
-| 5 | 一覧の「nogyo-ai」の ＋ を押す |
+| 1 | Claude のアプリか claude.ai で、左のメニューから「Customize」を開く |
+| 2 | 「Plugins」を開く |
+| 3 | 「Add」→「Add marketplace」→「Add from a repository」を選ぶ（marketplace＝道具の置き場） |
+| 4 | `FinShinjuku/nogyo-ai` と入れて追加する |
+| 5 | 「Discover」のタブで「nogyo-ai」を選び、「Add」を押す |
 | 6 | 新しい会話を始める |
 
 画面の言葉は、アプリが新しくなると少し変わることがあります。
@@ -205,7 +221,7 @@ https://github.com/FinShinjuku/nogyo-ai
 <details>
 <summary><b>最新にしたい</b></summary>
 
-「プラグインを最新にして」と話しかけるか、設定 → プラグインで更新してください。設定画面から入れたときに「自動的に同期」をオンにしていれば、いつも最新になります。
+「プラグインを最新にして」と話しかけるか、「Customize」→「Plugins」の画面で更新してください。
 
 </details>
 

@@ -193,7 +193,7 @@ y = step(3, "Claude が入れてくれる", "「許可しますか」と聞か�
 s.arrow_down(76, y + 2, y + 30); y += 32
 y = step(4, "新しい会話を始める", "これで使えます", y, C["lgreen"], C["green"])
 y += 20
-s.text(32, y + 6, "うまくいかないときは、設定画面から入れる方法も", 19, C["sub"])
+s.text(32, y + 6, "うまくいかないときは、画面から入れる方法も", 19, C["sub"])
 s.text(32, y + 34, "あります（このページの「詳細を見る」）。", 19, C["sub"])
 s.save("03-irekata.svg", y + 60)
 
@@ -413,4 +413,38 @@ s.text(590, (top + bottom) / 2 + 36, "返", 21, C["blue"], "bold", "middle")
 s.text(590, (top + bottom) / 2 + 64, "す", 21, C["blue"], "bold", "middle")
 y += 30
 s.save("10-nagare.svg", y)
+
+# 11. スマホで入れる ---------------------------------------------------------------
+s = S("スマホで入れる手順", "スマホのブラウザで claude.ai を開き、Customize の Plugins から入れます。")
+y = s.heading("スマホでは、ブラウザから入れます", "スマホの Claude アプリには入れる画面がありません。\n一度入れれば、アプリでも使えます。")
+def step2(n, title, sub, y, fill="#FAFAF7", line=None, box=None):
+    la = title.split("\n")
+    lb = sub.split("\n") if sub else []
+    h = 26 + len(la) * 32 + len(lb) * 27 + (62 if box else 0) + 16
+    s.rect(32, y, W-64, h, fill, line or C["line"])
+    s.circle_num(76, y + h/2, n)
+    ty = y + 42
+    for ln in la:
+        s.text(116, ty, ln, 22, C["ink"], "bold"); ty += 32
+    for ln in lb:
+        s.text(116, ty - 4, ln, 19, C["sub"]); ty += 27
+    if box:
+        s.rect(116, ty - 14, 470, 48, "#FFFFFF", C["blue"], r=8)
+        s.text(351, ty + 18, box, 20, C["blue"], "bold", "middle")
+    return y + h
+st = [
+    ("Safari か Chrome で\nclaude.ai を開く", "いつもと同じアカウントでログイン", None),
+    ("左のメニューから\n「Customize」→「Plugins」", "日本語の画面では「カスタマイズ」「プラグイン」", None),
+    ("「Add」→「Add marketplace」→\n「Add from a repository」", "次の文字を入れる", "FinShinjuku/nogyo-ai"),
+    ("「Discover」で「nogyo-ai」を\n選び、「Add」を押す", "", None),
+    ("Claude アプリに戻り、\n新しい会話を始める", "これでスマホのアプリでも使えます", None),
+]
+for i, (a, b, box) in enumerate(st, 1):
+    last = i == len(st)
+    y = step2(i, a, b, y, C["lgreen"] if last else "#FAFAF7", C["green"] if last else None, box)
+    if not last:
+        s.arrow_down(76, y + 2, y + 30); y += 32
+y += 20
+s.text(32, y + 6, "画面の名前は、Claude の公式の説明の表記です。", 19, C["sub"])
+s.save("11-sumaho.svg", y + 40)
 print("ok")

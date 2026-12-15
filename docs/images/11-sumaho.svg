@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1060.0" width="640" height="1060.0" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif">
+  <title id="t">スマホで入れる手順</title>
+  <desc id="d">スマホのブラウザで claude.ai を開き、Customize の Plugins から入れます。</desc>
+  <rect x="1" y="1" width="638" height="1058.0" rx="18" fill="#FFFFFF" stroke="#D9D5CC" stroke-width="2"/>
+  <text x="32" y="58" font-size="30" fill="#2B2B2B" font-weight="bold" text-anchor="start">スマホでは、ブラウザから入れます</text>
+  <text x="32" y="100.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">スマホの Claude アプリには入れる画面がありません。</text>
+  <text x="32" y="129.0" font-size="20" fill="#5E5E5E" font-weight="normal" text-anchor="start">一度入れれば、アプリでも使えます。</text>
+  <line x1="32" y1="142.0" x2="608" y2="142.0" stroke="#3B7D3A" stroke-width="3"/>
+  <rect x="32" y="172.0" width="576" height="133" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="238.5" r="20" fill="#3B7D3A"/>
+  <text x="76" y="246.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+  <text x="116" y="214.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">Safari か Chrome で</text>
+  <text x="116" y="246.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">claude.ai を開く</text>
+  <text x="116" y="274.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">いつもと同じアカウントでログイン</text>
+  <line x1="76" y1="307.0" x2="76" y2="323.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,321.0 L87,321.0 L76,335.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="337.0" width="576" height="133" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="403.5" r="20" fill="#3B7D3A"/>
+  <text x="76" y="411.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+  <text x="116" y="379.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">左のメニューから</text>
+  <text x="116" y="411.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「Customize」→「Plugins」</text>
+  <text x="116" y="439.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">日本語の画面では「カスタマイズ」「プラグイン」</text>
+  <line x1="76" y1="472.0" x2="76" y2="488.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,486.0 L87,486.0 L76,500.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="502.0" width="576" height="195" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="599.5" r="20" fill="#3B7D3A"/>
+  <text x="76" y="607.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+  <text x="116" y="544.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「Add」→「Add marketplace」→</text>
+  <text x="116" y="576.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「Add from a repository」</text>
+  <text x="116" y="604.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">次の文字を入れる</text>
+  <rect x="116" y="621.0" width="470" height="48" rx="8" fill="#FFFFFF" stroke="#2F5D8C" stroke-width="2"/>
+  <text x="351" y="653.0" font-size="20" fill="#2F5D8C" font-weight="bold" text-anchor="middle">FinShinjuku/nogyo-ai</text>
+  <line x1="76" y1="699.0" x2="76" y2="715.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,713.0 L87,713.0 L76,727.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="729.0" width="576" height="106" rx="14" fill="#FAFAF7" stroke="#D9D5CC" stroke-width="2"/>
+  <circle cx="76" cy="782.0" r="20" fill="#3B7D3A"/>
+  <text x="76" y="790.0" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+  <text x="116" y="771.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">「Discover」で「nogyo-ai」を</text>
+  <text x="116" y="803.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">選び、「Add」を押す</text>
+  <line x1="76" y1="837.0" x2="76" y2="853.0" stroke="#2F5D8C" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65,851.0 L87,851.0 L76,865.0 Z" fill="#2F5D8C"/>
+  <rect x="32" y="867.0" width="576" height="133" rx="14" fill="#EAF3E6" stroke="#3B7D3A" stroke-width="2"/>
+  <circle cx="76" cy="933.5" r="20" fill="#3B7D3A"/>
+  <text x="76" y="941.5" font-size="22" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+  <text x="116" y="909.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">Claude アプリに戻り、</text>
+  <text x="116" y="941.0" font-size="22" fill="#2B2B2B" font-weight="bold" text-anchor="start">新しい会話を始める</text>
+  <text x="116" y="969.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">これでスマホのアプリでも使えます</text>
+  <text x="32" y="1026.0" font-size="19" fill="#5E5E5E" font-weight="normal" text-anchor="start">画面の名前は、Claude の公式の説明の表記です。</text>
+</svg>
