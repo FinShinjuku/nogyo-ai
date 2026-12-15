@@ -267,7 +267,7 @@ y = s.heading("ダッシュボードは、色で分かります")
 px, pw = 32, 330
 s.rect(px, y, pw, 470, "#FFFFFF", C["ink"], r=28, sw=3)
 s.rect(px+16, y+20, pw-32, 44, C["ink"], r=8)
-s.text(px+30, y+50, "せき米農園", 20, "#FFFFFF", "bold")
+s.text(px+30, y+50, "やまびこ農園（架空）", 20, "#FFFFFF", "bold")
 tabs = [("お金", "red"), ("収量", "yellow"), ("変化", "ok"), ("農園", None), ("現場力", "red"),
         ("業務", None), ("税金", "yellow"), ("顧客", "ok"), ("注文", None), ("AI", None)]
 tw_ = (pw-32)/5
